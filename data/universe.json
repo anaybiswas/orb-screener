@@ -1,0 +1,1507 @@
+{
+  "generatedAt": "2026-12-03T02:31:50.534Z",
+  "sources": {
+    "lots": "https://nsearchives.nseindia.com/content/fo/fo_mktlots.csv",
+    "indices": {
+      "NIFTY50": "https://nsearchives.nseindia.com/content/indices/ind_nifty50list.csv",
+      "NIFTY100": "https://nsearchives.nseindia.com/content/indices/ind_nifty100list.csv",
+      "NIFTY200": "https://nsearchives.nseindia.com/content/indices/ind_nifty200list.csv",
+      "BANKNIFTY": "https://nsearchives.nseindia.com/content/indices/ind_niftybanklist.csv"
+    },
+    "lotColumn": "DEC-26"
+  },
+  "counts": {
+    "fnoStocks": 219,
+    "fnoIndexUnderlyings": 6,
+    "indices": {
+      "NIFTY50": 50,
+      "NIFTY100": 100,
+      "NIFTY200": 200,
+      "BANKNIFTY": 14
+    },
+    "candidates": 182,
+    "inIndicesButNotFno": 18
+  },
+  "inIndicesButNotFno": [
+    "ATGL",
+    "BAJAJHLDNG",
+    "EXIDEIND",
+    "GROWW",
+    "HINDCOPPER",
+    "ICICIAMC",
+    "IRCTC",
+    "IREDA",
+    "LENSKART",
+    "LGEINDIA",
+    "M&MFIN",
+    "MEESHO",
+    "MRF",
+    "NLCINDIA",
+    "TATACAP",
+    "TATACOMM",
+    "TMCV",
+    "VAML"
+  ],
+  "fno": {
+    "SYMBOL": {
+      "lot": 26,
+      "underlying": "Derivatives on Individual Securities"
+    },
+    "360ONE": {
+      "lot": 500,
+      "underlying": "360 ONE WAM LIMITED"
+    },
+    "AMBER": {
+      "lot": 100,
+      "underlying": "AMBER ENTERPRISES (I) LTD"
+    },
+    "ANANDRATHI": {
+      "lot": 250,
+      "underlying": "ANAND RATHI WEALTH LTD"
+    },
+    "APLAPOLLO": {
+      "lot": 350,
+      "underlying": "APL APOLLO TUBES LTD"
+    },
+    "APOLLOHOSP": {
+      "lot": 125,
+      "underlying": "APOLLO HOSPITALS ENTER. L"
+    },
+    "ASHOKLEY": {
+      "lot": 5000,
+      "underlying": "ASHOK LEYLAND LTD"
+    },
+    "ASTRAL": {
+      "lot": 425,
+      "underlying": "ASTRAL LIMITED"
+    },
+    "ADANIPORTS": {
+      "lot": 475,
+      "underlying": "ADANI PORT & SEZ LTD"
+    },
+    "AUBANK": {
+      "lot": 500,
+      "underlying": "AU SMALL FINANCE BANK LTD"
+    },
+    "ADANIPOWER": {
+      "lot": 3550,
+      "underlying": "ADANI POWER LTD"
+    },
+    "ALKEM": {
+      "lot": 125,
+      "underlying": "ALKEM LABORATORIES LTD."
+    },
+    "BANDHANBNK": {
+      "lot": 3600,
+      "underlying": "BANDHAN BANK LIMITED"
+    },
+    "BANKINDIA": {
+      "lot": 5200,
+      "underlying": "BANK OF INDIA"
+    },
+    "BHEL": {
+      "lot": 2625,
+      "underlying": "BHEL"
+    },
+    "BIOCON": {
+      "lot": 2500,
+      "underlying": "BIOCON LIMITED."
+    },
+    "ACUTAAS": {
+      "lot": 150,
+      "underlying": "ACUTAAS CHEMICALS LIMITED"
+    },
+    "BLUESTARCO": {
+      "lot": 325,
+      "underlying": "BLUE STAR LIMITED"
+    },
+    "BOSCHLTD": {
+      "lot": 25,
+      "underlying": "BOSCH LIMITED"
+    },
+    "BAJFINANCE": {
+      "lot": 750,
+      "underlying": "BAJAJ FINANCE LIMITED"
+    },
+    "BSE": {
+      "lot": 200,
+      "underlying": "BSE LIMITED"
+    },
+    "CDSL": {
+      "lot": 475,
+      "underlying": "CENTRAL DEPO SER (I) LTD"
+    },
+    "CHOLAFIN": {
+      "lot": 625,
+      "underlying": "CHOLAMANDALAM IN & FIN CO"
+    },
+    "BDL": {
+      "lot": 425,
+      "underlying": "BHARAT DYNAMICS LIMITED"
+    },
+    "BHARATFORG": {
+      "lot": 500,
+      "underlying": "BHARAT FORGE LTD"
+    },
+    "CIPLA": {
+      "lot": 425,
+      "underlying": "CIPLA LTD"
+    },
+    "APARINDS": {
+      "lot": 50,
+      "underlying": "APAR INDUSTRIES LTD."
+    },
+    "ABCAPITAL": {
+      "lot": 1550,
+      "underlying": "ADITYA BIRLA CAPITAL LTD."
+    },
+    "CROMPTON": {
+      "lot": 2150,
+      "underlying": "CROMPT GREA CON ELEC LTD"
+    },
+    "COCHINSHIP": {
+      "lot": 400,
+      "underlying": "COCHIN SHIPYARD LIMITED"
+    },
+    "CUB": {
+      "lot": 2325,
+      "underlying": "CITY UNION BANK LTD"
+    },
+    "COLPAL": {
+      "lot": 275,
+      "underlying": "COLGATE PALMOLIVE LTD."
+    },
+    "DELHIVERY": {
+      "lot": 2075,
+      "underlying": "DELHIVERY LIMITED"
+    },
+    "DIVISLAB": {
+      "lot": 100,
+      "underlying": "DIVI S LABORATORIES LTD"
+    },
+    "DIXON": {
+      "lot": 50,
+      "underlying": "DIXON TECHNO (INDIA) LTD"
+    },
+    "ADANIGREEN": {
+      "lot": 600,
+      "underlying": "ADANI GREEN ENERGY LTD"
+    },
+    "DLF": {
+      "lot": 950,
+      "underlying": "DLF LIMITED"
+    },
+    "DRREDDY": {
+      "lot": 625,
+      "underlying": "DR. REDDY S LABORATORIES"
+    },
+    "ETERNAL": {
+      "lot": 2425,
+      "underlying": "ETERNAL LIMITED"
+    },
+    "EICHERMOT": {
+      "lot": 100,
+      "underlying": "EICHER MOTORS LTD"
+    },
+    "FORTIS": {
+      "lot": 775,
+      "underlying": "FORTIS HEALTHCARE LTD"
+    },
+    "ABB": {
+      "lot": 125,
+      "underlying": "ABB INDIA LIMITED"
+    },
+    "GLENMARK": {
+      "lot": 375,
+      "underlying": "GLENMARK PHARMACEUTICALS"
+    },
+    "GMRAIRPORT": {
+      "lot": 6975,
+      "underlying": "GMR AIRPORTS LIMITED"
+    },
+    "BAJAJFINSV": {
+      "lot": 300,
+      "underlying": "BAJAJ FINSERV LTD."
+    },
+    "GVT&D": {
+      "lot": 125,
+      "underlying": "GE VERNOVA T&D INDIA LTD"
+    },
+    "HAVELLS": {
+      "lot": 500,
+      "underlying": "HAVELLS INDIA LIMITED"
+    },
+    "HDFCAMC": {
+      "lot": 300,
+      "underlying": "HDFC AMC LIMITED"
+    },
+    "HEROMOTOCO": {
+      "lot": 150,
+      "underlying": "HERO MOTOCORP LIMITED"
+    },
+    "GRASIM": {
+      "lot": 250,
+      "underlying": "GRASIM INDUSTRIES LTD"
+    },
+    "ADANIENT": {
+      "lot": 309,
+      "underlying": "ADANI ENTERPRISES LIMITED"
+    },
+    "HAL": {
+      "lot": 150,
+      "underlying": "HINDUSTAN AERONAUTICS LTD"
+    },
+    "HINDZINC": {
+      "lot": 1225,
+      "underlying": "HINDUSTAN ZINC LIMITED"
+    },
+    "ANGELONE": {
+      "lot": 2500,
+      "underlying": "ANGEL ONE LIMITED"
+    },
+    "IDFCFIRSTB": {
+      "lot": 9275,
+      "underlying": "IDFC FIRST BANK LIMITED"
+    },
+    "BRITANNIA": {
+      "lot": 125,
+      "underlying": "BRITANNIA INDUSTRIES LTD"
+    },
+    "INDIGO": {
+      "lot": 150,
+      "underlying": "INTERGLOBE AVIATION LTD"
+    },
+    "INDUSINDBK": {
+      "lot": 700,
+      "underlying": "INDUSIND BANK LIMITED"
+    },
+    "ADANIENSOL": {
+      "lot": 675,
+      "underlying": "ADANI ENERGY SOLUTION LTD"
+    },
+    "HYUNDAI": {
+      "lot": 275,
+      "underlying": "HYUNDAI MOTOR INDIA LTD"
+    },
+    "ICICIBANK": {
+      "lot": 700,
+      "underlying": "ICICI BANK LTD."
+    },
+    "ICICIGI": {
+      "lot": 325,
+      "underlying": "ICICI LOMBARD GIC LIMITED"
+    },
+    "JSWENERGY": {
+      "lot": 1075,
+      "underlying": "JSW ENERGY LIMITED"
+    },
+    "KALYANKJIL": {
+      "lot": 1350,
+      "underlying": "KALYAN JEWELLERS IND LTD"
+    },
+    "KAYNES": {
+      "lot": 150,
+      "underlying": "KAYNES TECHNOLOGY IND LTD"
+    },
+    "LAURUSLABS": {
+      "lot": 425,
+      "underlying": "LAURUS LABS LIMITED"
+    },
+    "INOXWIND": {
+      "lot": 6400,
+      "underlying": "INOX WIND LIMITED"
+    },
+    "LT": {
+      "lot": 175,
+      "underlying": "LARSEN & TOUBRO LTD."
+    },
+    "LTF": {
+      "lot": 2250,
+      "underlying": "L&T FINANCE LIMITED"
+    },
+    "LUPIN": {
+      "lot": 425,
+      "underlying": "LUPIN LIMITED"
+    },
+    "DABUR": {
+      "lot": 1250,
+      "underlying": "DABUR INDIA LTD"
+    },
+    "IOC": {
+      "lot": 4875,
+      "underlying": "INDIAN OIL CORP LTD"
+    },
+    "ASIANPAINT": {
+      "lot": 250,
+      "underlying": "ASIAN PAINTS LIMITED"
+    },
+    "MARUTI": {
+      "lot": 50,
+      "underlying": "MARUTI SUZUKI INDIA LTD."
+    },
+    "MAXHEALTH": {
+      "lot": 525,
+      "underlying": "MAX HEALTHCARE INS LTD"
+    },
+    "JSWSTEEL": {
+      "lot": 675,
+      "underlying": "JSW STEEL LIMITED"
+    },
+    "JUBLFOOD": {
+      "lot": 1250,
+      "underlying": "JUBILANT FOODWORKS LTD"
+    },
+    "KOTAKBANK": {
+      "lot": 2000,
+      "underlying": "KOTAK MAHINDRA BANK LTD"
+    },
+    "NAVINFLUOR": {
+      "lot": 75,
+      "underlying": "NAVIN FLUORINE INT. LTD"
+    },
+    "NTPC": {
+      "lot": 1500,
+      "underlying": "NTPC LTD"
+    },
+    "ATHERENERG": {
+      "lot": 375,
+      "underlying": "ATHER ENERGY LIMITED"
+    },
+    "DMART": {
+      "lot": 150,
+      "underlying": "AVENUE SUPERMARTS LIMITED"
+    },
+    "LICHSGFIN": {
+      "lot": 1000,
+      "underlying": "LIC HOUSING FINANCE LTD"
+    },
+    "PAGEIND": {
+      "lot": 20,
+      "underlying": "PAGE INDUSTRIES LTD"
+    },
+    "PATANJALI": {
+      "lot": 1075,
+      "underlying": "PATANJALI FOODS LIMITED"
+    },
+    "M&M": {
+      "lot": 200,
+      "underlying": "MAHINDRA & MAHINDRA LTD"
+    },
+    "MANKIND": {
+      "lot": 250,
+      "underlying": "MANKIND PHARMA LIMITED"
+    },
+    "PAYTM": {
+      "lot": 725,
+      "underlying": "ONE 97 COMMUNICATIONS LTD"
+    },
+    "PGEL": {
+      "lot": 950,
+      "underlying": "PG ELECTROPLAST LTD"
+    },
+    "AUROPHARMA": {
+      "lot": 550,
+      "underlying": "AUROBINDO PHARMA LTD"
+    },
+    "AMBUJACEM": {
+      "lot": 1200,
+      "underlying": "AMBUJA CEMENTS LTD"
+    },
+    "MCX": {
+      "lot": 225,
+      "underlying": "MULTI COMMODITY EXCHANGE"
+    },
+    "PIIND": {
+      "lot": 175,
+      "underlying": "PI INDUSTRIES LTD"
+    },
+    "PNBHOUSING": {
+      "lot": 650,
+      "underlying": "PNB HOUSING FIN LTD."
+    },
+    "AXISBANK": {
+      "lot": 625,
+      "underlying": "AXIS BANK LIMITED"
+    },
+    "PREMIERENE": {
+      "lot": 650,
+      "underlying": "PREMIER ENERGIES LIMITED"
+    },
+    "GODREJCP": {
+      "lot": 500,
+      "underlying": "GODREJ CONSUMER PRODUCTS"
+    },
+    "NAUKRI": {
+      "lot": 550,
+      "underlying": "INFO EDGE (I) LTD"
+    },
+    "RVNL": {
+      "lot": 1925,
+      "underlying": "RAIL VIKAS NIGAM LIMITED"
+    },
+    "SAIL": {
+      "lot": 4700,
+      "underlying": "STEEL AUTHORITY OF INDIA"
+    },
+    "SBILIFE": {
+      "lot": 375,
+      "underlying": "SBI LIFE INSURANCE CO LTD"
+    },
+    "SBIN": {
+      "lot": 750,
+      "underlying": "STATE BANK OF INDIA"
+    },
+    "BANKBARODA": {
+      "lot": 2925,
+      "underlying": "BANK OF BARODA"
+    },
+    "SHRIRAMFIN": {
+      "lot": 825,
+      "underlying": "SHRIRAM FINANCE LIMITED"
+    },
+    "SONACOMS": {
+      "lot": 1225,
+      "underlying": "SONA BLW PRECISION FRGS L"
+    },
+    "NYKAA": {
+      "lot": 3125,
+      "underlying": "FSN E COMMERCE VENTURES"
+    },
+    "SUPREMEIND": {
+      "lot": 175,
+      "underlying": "SUPREME INDUSTRIES LTD"
+    },
+    "SWIGGY": {
+      "lot": 1825,
+      "underlying": "SWIGGY LIMITED"
+    },
+    "TATAELXSI": {
+      "lot": 125,
+      "underlying": "TATA ELXSI LIMITED"
+    },
+    "TATASTEEL": {
+      "lot": 2750,
+      "underlying": "TATA STEEL LIMITED"
+    },
+    "TRENT": {
+      "lot": 225,
+      "underlying": "TRENT LTD"
+    },
+    "PNB": {
+      "lot": 8000,
+      "underlying": "PUNJAB NATIONAL BANK"
+    },
+    "POLICYBZR": {
+      "lot": 350,
+      "underlying": "PB FINTECH LIMITED"
+    },
+    "HINDUNILVR": {
+      "lot": 300,
+      "underlying": "HINDUSTAN UNILEVER LTD."
+    },
+    "TVSMOTOR": {
+      "lot": 175,
+      "underlying": "TVS MOTOR COMPANY  LTD"
+    },
+    "PRESTIGE": {
+      "lot": 450,
+      "underlying": "PRESTIGE ESTATE LTD"
+    },
+    "RECLTD": {
+      "lot": 1575,
+      "underlying": "REC LIMITED"
+    },
+    "UNOMINDA": {
+      "lot": 550,
+      "underlying": "UNO MINDA LIMITED"
+    },
+    "UPL": {
+      "lot": 1355,
+      "underlying": "UPL LIMITED"
+    },
+    "SBICARD": {
+      "lot": 800,
+      "underlying": "SBI CARDS & PAY SER LTD"
+    },
+    "SHREECEM": {
+      "lot": 25,
+      "underlying": "SHREE CEMENT LIMITED"
+    },
+    "BAJAJ-AUTO": {
+      "lot": 75,
+      "underlying": "BAJAJ AUTO LIMITED"
+    },
+    "SOLARINDS": {
+      "lot": 25,
+      "underlying": "SOLAR INDUSTRIES (I) LTD"
+    },
+    "VEDL": {
+      "lot": 1150,
+      "underlying": "VEDANTA LIMITED"
+    },
+    "VOLTAS": {
+      "lot": 375,
+      "underlying": "VOLTAS LTD"
+    },
+    "ICICILIFE": {
+      "lot": 925,
+      "underlying": "ICICI LIFE INSURANCE LTD"
+    },
+    "SUNPHARMA": {
+      "lot": 350,
+      "underlying": "SUN PHARMACEUTICAL IND L"
+    },
+    "ZYDUSLIFE": {
+      "lot": 450,
+      "underlying": "ZYDUS LIFESCIENCES LTD"
+    },
+    "TCS": {
+      "lot": 225,
+      "underlying": "TATA CONSULTANCY SERV LT"
+    },
+    "ITC": {
+      "lot": 1725,
+      "underlying": "ITC LTD"
+    },
+    "TITAN": {
+      "lot": 175,
+      "underlying": "TITAN COMPANY LIMITED"
+    },
+    "BEL": {
+      "lot": 1425,
+      "underlying": "BHARAT ELECTRONICS LTD"
+    },
+    "TORNTPHARM": {
+      "lot": 125,
+      "underlying": "TORRENT PHARMACEUTICALS L"
+    },
+    "BHARTIARTL": {
+      "lot": 475,
+      "underlying": "BHARTI AIRTEL LIMITED"
+    },
+    "KEI": {
+      "lot": 175,
+      "underlying": "KEI INDUSTRIES LTD."
+    },
+    "CAMS": {
+      "lot": 825,
+      "underlying": "COMPUTER AGE MNGT SER LTD"
+    },
+    "VMM": {
+      "lot": 4850,
+      "underlying": "VISHAL MEGA MART LIMITED"
+    },
+    "CANBK": {
+      "lot": 6750,
+      "underlying": "CANARA BANK"
+    },
+    "WAAREEENER": {
+      "lot": 175,
+      "underlying": "WAAREE ENERGIES LIMITED"
+    },
+    "WIPRO": {
+      "lot": 3000,
+      "underlying": "WIPRO LTD"
+    },
+    "CGPOWER": {
+      "lot": 850,
+      "underlying": "CG POWER AND IND SOL LTD"
+    },
+    "COROMANDEL": {
+      "lot": 300,
+      "underlying": "COROMANDEL INTERNTL. LTD"
+    },
+    "CUMMINSIND": {
+      "lot": 100,
+      "underlying": "CUMMINS INDIA LTD"
+    },
+    "MARICO": {
+      "lot": 1200,
+      "underlying": "MARICO LIMITED"
+    },
+    "NATIONALUM": {
+      "lot": 1875,
+      "underlying": "NATIONAL ALUMINIUM CO LTD"
+    },
+    "NESTLEIND": {
+      "lot": 500,
+      "underlying": "NESTLE INDIA LIMITED"
+    },
+    "COFORGE": {
+      "lot": 475,
+      "underlying": "COFORGE LIMITED"
+    },
+    "FEDERALBNK": {
+      "lot": 2500,
+      "underlying": "FEDERAL BANK LTD"
+    },
+    "CONCOR": {
+      "lot": 1250,
+      "underlying": "CONTAINER CORP OF IND LTD"
+    },
+    "NMDC": {
+      "lot": 6750,
+      "underlying": "NMDC LTD."
+    },
+    "OFSS": {
+      "lot": 50,
+      "underlying": "ORACLE FIN SERV SOFT LTD."
+    },
+    "ONGC": {
+      "lot": 2250,
+      "underlying": "OIL AND NATURAL GAS CORP."
+    },
+    "GODFRYPHLP": {
+      "lot": 275,
+      "underlying": "GODFREY PHILLIPS INDIA LT"
+    },
+    "HDFCLIFE": {
+      "lot": 1100,
+      "underlying": "HDFC LIFE INS CO LTD"
+    },
+    "RADICO": {
+      "lot": 150,
+      "underlying": "RADICO KHAITAN LTD"
+    },
+    "HINDALCO": {
+      "lot": 700,
+      "underlying": "HINDALCO  INDUSTRIES  LTD"
+    },
+    "TATACONSUM": {
+      "lot": 550,
+      "underlying": "TATA CONSUMER PRODUCT LTD"
+    },
+    "INDHOTEL": {
+      "lot": 1000,
+      "underlying": "THE INDIAN HOTELS CO. LTD"
+    },
+    "TATAPOWER": {
+      "lot": 1450,
+      "underlying": "TATA POWER CO LTD"
+    },
+    "INDIANB": {
+      "lot": 1000,
+      "underlying": "INDIAN BANK"
+    },
+    "INDUSTOWER": {
+      "lot": 1700,
+      "underlying": "INDUS TOWERS LIMITED"
+    },
+    "IRFC": {
+      "lot": 5425,
+      "underlying": "INDIAN RAILWAY FIN CORP L"
+    },
+    "JINDALSTEL": {
+      "lot": 625,
+      "underlying": "JINDAL STEEL LIMITED"
+    },
+    "UNITDSPR": {
+      "lot": 400,
+      "underlying": "UNITED SPIRITS LIMITED"
+    },
+    "HCLTECH": {
+      "lot": 400,
+      "underlying": "HCL TECHNOLOGIES LTD"
+    },
+    "KPITTECH": {
+      "lot": 775,
+      "underlying": "KPIT TECHNOLOGIES LIMITED"
+    },
+    "LICI": {
+      "lot": 1400,
+      "underlying": "LIFE INSURA CORP OF INDIA"
+    },
+    "LODHA": {
+      "lot": 625,
+      "underlying": "LODHA DEVELOPERS LIMITED"
+    },
+    "MAHABANK": {
+      "lot": 6500,
+      "underlying": "BANK OF MAHARASHTRA"
+    },
+    "ENRIN": {
+      "lot": 175,
+      "underlying": "SIEMENS ENERGY INDIA LTD"
+    },
+    "MAZDOCK": {
+      "lot": 225,
+      "underlying": "MAZAGON DOCK SHIPBUIL LTD"
+    },
+    "GODREJPROP": {
+      "lot": 325,
+      "underlying": "GODREJ PROPERTIES LTD"
+    },
+    "MOTILALOFS": {
+      "lot": 775,
+      "underlying": "MOTILAL OSWAL FIN LTD"
+    },
+    "MUTHOOTFIN": {
+      "lot": 275,
+      "underlying": "MUTHOOT FINANCE LIMITED"
+    },
+    "JIOFIN": {
+      "lot": 2350,
+      "underlying": "JIO FIN SERVICES LTD"
+    },
+    "NBCC": {
+      "lot": 6500,
+      "underlying": "NBCC (INDIA) LIMITED"
+    },
+    "HDFCBANK": {
+      "lot": 650,
+      "underlying": "HDFC BANK LTD"
+    },
+    "NHPC": {
+      "lot": 6950,
+      "underlying": "NHPC LTD"
+    },
+    "MANAPPURAM": {
+      "lot": 3000,
+      "underlying": "MANAPPURAM FINANCE LTD"
+    },
+    "OBEROIRLTY": {
+      "lot": 350,
+      "underlying": "OBEROI REALTY LIMITED"
+    },
+    "INFY": {
+      "lot": 400,
+      "underlying": "INFOSYS LIMITED"
+    },
+    "PERSISTENT": {
+      "lot": 125,
+      "underlying": "PERSISTENT SYSTEMS LTD"
+    },
+    "PFC": {
+      "lot": 1300,
+      "underlying": "POWER FIN CORP LTD."
+    },
+    "MOTHERSON": {
+      "lot": 6150,
+      "underlying": "SAMVRDHNA MTHRSN INTL LTD"
+    },
+    "PHOENIXLTD": {
+      "lot": 350,
+      "underlying": "THE PHOENIX MILLS LTD"
+    },
+    "NAM-INDIA": {
+      "lot": 625,
+      "underlying": "NIPPON L I A M LTD"
+    },
+    "PIDILITIND": {
+      "lot": 500,
+      "underlying": "PIDILITE INDUSTRIES LTD"
+    },
+    "KARURVYSYA": {
+      "lot": 1550,
+      "underlying": "KARUR VYSYA BANK LTD"
+    },
+    "KFINTECH": {
+      "lot": 575,
+      "underlying": "KFIN TECHNOLOGIES LIMITED"
+    },
+    "OIL": {
+      "lot": 1400,
+      "underlying": "OIL INDIA LTD"
+    },
+    "LTM": {
+      "lot": 150,
+      "underlying": "LTM LIMITED"
+    },
+    "POWERGRID": {
+      "lot": 1900,
+      "underlying": "POWER GRID CORP. LTD."
+    },
+    "RBLBANK": {
+      "lot": 3175,
+      "underlying": "RBL BANK LIMITED"
+    },
+    "RELIANCE": {
+      "lot": 500,
+      "underlying": "RELIANCE INDUSTRIES LTD"
+    },
+    "MPHASIS": {
+      "lot": 275,
+      "underlying": "MPHASIS LIMITED"
+    },
+    "SUZLON": {
+      "lot": 12700,
+      "underlying": "SUZLON ENERGY LIMITED"
+    },
+    "SAGILITY": {
+      "lot": 12000,
+      "underlying": "SAGILITY LIMITED"
+    },
+    "TIINDIA": {
+      "lot": 200,
+      "underlying": "TUBE INVEST OF INDIA LTD"
+    },
+    "UJJIVANSFB": {
+      "lot": 8000,
+      "underlying": "UJJIVAN SMALL FINANC BANK"
+    },
+    "POWERINDIA": {
+      "lot": 25,
+      "underlying": "HITACHI ENERGY INDIA LTD"
+    },
+    "ULTRACEMCO": {
+      "lot": 50,
+      "underlying": "ULTRATECH CEMENT LIMITED"
+    },
+    "UNIONBANK": {
+      "lot": 4425,
+      "underlying": "UNION BANK OF INDIA"
+    },
+    "VBL": {
+      "lot": 1275,
+      "underlying": "VARUN BEVERAGES LIMITED"
+    },
+    "SYRMA": {
+      "lot": 325,
+      "underlying": "SYRMA SGS TECHNOLOGY LTD"
+    },
+    "TECHM": {
+      "lot": 1200,
+      "underlying": "TECH MAHINDRA LIMITED"
+    },
+    "FORCEMOT": {
+      "lot": 25,
+      "underlying": "FORCE MOTORS LIMITED"
+    },
+    "GAIL": {
+      "lot": 3550,
+      "underlying": "GAIL (INDIA) LTD"
+    },
+    "HINDPETRO": {
+      "lot": 2025,
+      "underlying": "HINDUSTAN PETROLEUM CORP"
+    },
+    "DATAPATTNS": {
+      "lot": 125,
+      "underlying": "DATA PATTERNS INDIA LTD"
+    },
+    "PETRONET": {
+      "lot": 1900,
+      "underlying": "PETRONET LNG LIMITED"
+    },
+    "SRF": {
+      "lot": 200,
+      "underlying": "SRF LTD"
+    },
+    "BPCL": {
+      "lot": 1975,
+      "underlying": "BHARAT PETROLEUM CORP  LT"
+    },
+    "POLYCAB": {
+      "lot": 125,
+      "underlying": "POLYCAB INDIA LIMITED"
+    },
+    "SIEMENS": {
+      "lot": 175,
+      "underlying": "SIEMENS LTD"
+    },
+    "MFSL": {
+      "lot": 400,
+      "underlying": "MAX FINANCIAL SERV LTD"
+    },
+    "COALINDIA": {
+      "lot": 1350,
+      "underlying": "COAL INDIA LTD"
+    },
+    "YESBANK": {
+      "lot": 31100,
+      "underlying": "YES BANK LIMITED"
+    },
+    "TMPV": {
+      "lot": 1600,
+      "underlying": "TATA MOTORS PASS VEH LTD"
+    },
+    "IDEA": {
+      "lot": 71475,
+      "underlying": "VODAFONE IDEA LIMITED"
+    }
+  },
+  "fnoIndices": {
+    "NIFTY": {
+      "lot": 65,
+      "underlying": "NIFTY 50"
+    },
+    "BANKNIFTY": {
+      "lot": 30,
+      "underlying": "NIFTY BANK"
+    },
+    "MIDCPNIFTY": {
+      "lot": 120,
+      "underlying": "NIFTY MID SELECT"
+    },
+    "FINNIFTY": {
+      "lot": 60,
+      "underlying": "NIFTY FINANCIAL SERVICES"
+    },
+    "NIFTYFPI": {
+      "lot": 1100,
+      "underlying": "NIFTY FPI 150"
+    },
+    "NIFTYNXT50": {
+      "lot": 25,
+      "underlying": "NIFTY NEXT 50"
+    }
+  },
+  "indices": {
+    "NIFTY50": [
+      "ADANIENT",
+      "ADANIPORTS",
+      "APOLLOHOSP",
+      "ASIANPAINT",
+      "AXISBANK",
+      "BSE",
+      "BAJAJ-AUTO",
+      "BAJFINANCE",
+      "BAJAJFINSV",
+      "BEL",
+      "BHARTIARTL",
+      "CIPLA",
+      "COALINDIA",
+      "DRREDDY",
+      "EICHERMOT",
+      "ETERNAL",
+      "GRASIM",
+      "HCLTECH",
+      "HDFCBANK",
+      "HDFCLIFE",
+      "HINDALCO",
+      "HINDUNILVR",
+      "ICICIBANK",
+      "ITC",
+      "INFY",
+      "INDIGO",
+      "JSWSTEEL",
+      "JIOFIN",
+      "KOTAKBANK",
+      "LT",
+      "M&M",
+      "MARUTI",
+      "MAXHEALTH",
+      "NTPC",
+      "NESTLEIND",
+      "ONGC",
+      "POWERGRID",
+      "RELIANCE",
+      "SBILIFE",
+      "SHRIRAMFIN",
+      "SBIN",
+      "SUNPHARMA",
+      "TCS",
+      "TATACONSUM",
+      "TMPV",
+      "TATASTEEL",
+      "TECHM",
+      "TITAN",
+      "TRENT",
+      "ULTRACEMCO"
+    ],
+    "NIFTY100": [
+      "ABB",
+      "ADANIENSOL",
+      "ADANIENT",
+      "ADANIGREEN",
+      "ADANIPORTS",
+      "ADANIPOWER",
+      "AMBUJACEM",
+      "APOLLOHOSP",
+      "ASIANPAINT",
+      "DMART",
+      "AXISBANK",
+      "BSE",
+      "BAJAJ-AUTO",
+      "BAJFINANCE",
+      "BAJAJFINSV",
+      "BAJAJHLDNG",
+      "BANKBARODA",
+      "BEL",
+      "BPCL",
+      "BHARTIARTL",
+      "BOSCHLTD",
+      "BRITANNIA",
+      "CGPOWER",
+      "CANBK",
+      "CHOLAFIN",
+      "CIPLA",
+      "COALINDIA",
+      "CUMMINSIND",
+      "DLF",
+      "DIVISLAB",
+      "DRREDDY",
+      "EICHERMOT",
+      "ETERNAL",
+      "GAIL",
+      "GODREJCP",
+      "GRASIM",
+      "HCLTECH",
+      "HDFCAMC",
+      "HDFCBANK",
+      "HDFCLIFE",
+      "HINDALCO",
+      "HAL",
+      "HINDUNILVR",
+      "HINDZINC",
+      "POWERINDIA",
+      "HYUNDAI",
+      "ICICIBANK",
+      "ITC",
+      "IOC",
+      "IRFC",
+      "INFY",
+      "INDIGO",
+      "JSWSTEEL",
+      "JINDALSTEL",
+      "JIOFIN",
+      "KOTAKBANK",
+      "LTM",
+      "LT",
+      "M&M",
+      "MARUTI",
+      "MAXHEALTH",
+      "MAZDOCK",
+      "MUTHOOTFIN",
+      "NTPC",
+      "NESTLEIND",
+      "ONGC",
+      "PIDILITIND",
+      "POLYCAB",
+      "PFC",
+      "POWERGRID",
+      "PNB",
+      "RELIANCE",
+      "SBILIFE",
+      "MOTHERSON",
+      "SHRIRAMFIN",
+      "ENRIN",
+      "SIEMENS",
+      "SOLARINDS",
+      "SBIN",
+      "SUNPHARMA",
+      "TVSMOTOR",
+      "TATACAP",
+      "TCS",
+      "TATACONSUM",
+      "TMCV",
+      "TMPV",
+      "TATAPOWER",
+      "TATASTEEL",
+      "TECHM",
+      "TITAN",
+      "TORNTPHARM",
+      "TRENT",
+      "ULTRACEMCO",
+      "UNIONBANK",
+      "VBL",
+      "VAML",
+      "VEDL",
+      "IDEA",
+      "WIPRO",
+      "ZYDUSLIFE"
+    ],
+    "NIFTY200": [
+      "360ONE",
+      "ABB",
+      "APLAPOLLO",
+      "AUBANK",
+      "ADANIENSOL",
+      "ADANIENT",
+      "ADANIGREEN",
+      "ADANIPORTS",
+      "ADANIPOWER",
+      "ATGL",
+      "ABCAPITAL",
+      "AMBUJACEM",
+      "APARINDS",
+      "APOLLOHOSP",
+      "ASHOKLEY",
+      "ASIANPAINT",
+      "ASTRAL",
+      "AUROPHARMA",
+      "DMART",
+      "AXISBANK",
+      "BSE",
+      "BAJAJ-AUTO",
+      "BAJFINANCE",
+      "BAJAJFINSV",
+      "BAJAJHLDNG",
+      "BANKBARODA",
+      "BANKINDIA",
+      "MAHABANK",
+      "BDL",
+      "BEL",
+      "BHARATFORG",
+      "BHEL",
+      "BPCL",
+      "BHARTIARTL",
+      "GROWW",
+      "BIOCON",
+      "BLUESTARCO",
+      "BOSCHLTD",
+      "BRITANNIA",
+      "CGPOWER",
+      "CANBK",
+      "CHOLAFIN",
+      "CIPLA",
+      "COALINDIA",
+      "COCHINSHIP",
+      "COFORGE",
+      "COLPAL",
+      "CONCOR",
+      "CUMMINSIND",
+      "DLF",
+      "DABUR",
+      "DIVISLAB",
+      "DIXON",
+      "DRREDDY",
+      "EICHERMOT",
+      "ETERNAL",
+      "EXIDEIND",
+      "NYKAA",
+      "FEDERALBNK",
+      "FORTIS",
+      "GAIL",
+      "GVT&D",
+      "GMRAIRPORT",
+      "GLENMARK",
+      "GODFRYPHLP",
+      "GODREJCP",
+      "GODREJPROP",
+      "GRASIM",
+      "HCLTECH",
+      "HDFCAMC",
+      "HDFCBANK",
+      "HDFCLIFE",
+      "HAVELLS",
+      "HEROMOTOCO",
+      "HINDALCO",
+      "HAL",
+      "HINDCOPPER",
+      "HINDPETRO",
+      "HINDUNILVR",
+      "HINDZINC",
+      "POWERINDIA",
+      "HYUNDAI",
+      "ICICIBANK",
+      "ICICIGI",
+      "ICICIAMC",
+      "IDFCFIRSTB",
+      "ITC",
+      "INDIANB",
+      "INDHOTEL",
+      "IOC",
+      "IRCTC",
+      "IRFC",
+      "IREDA",
+      "INDUSTOWER",
+      "INDUSINDBK",
+      "NAUKRI",
+      "INFY",
+      "INDIGO",
+      "JSWENERGY",
+      "JSWSTEEL",
+      "JINDALSTEL",
+      "JIOFIN",
+      "JUBLFOOD",
+      "KEI",
+      "KALYANKJIL",
+      "KOTAKBANK",
+      "LTF",
+      "LGEINDIA",
+      "LICHSGFIN",
+      "LTM",
+      "LT",
+      "LAURUSLABS",
+      "LENSKART",
+      "LICI",
+      "LODHA",
+      "LUPIN",
+      "MRF",
+      "M&MFIN",
+      "M&M",
+      "MANKIND",
+      "MARICO",
+      "MARUTI",
+      "MFSL",
+      "MAXHEALTH",
+      "MAZDOCK",
+      "MEESHO",
+      "MOTILALOFS",
+      "MPHASIS",
+      "MCX",
+      "MUTHOOTFIN",
+      "NHPC",
+      "NLCINDIA",
+      "NMDC",
+      "NTPC",
+      "NATIONALUM",
+      "NESTLEIND",
+      "OBEROIRLTY",
+      "ONGC",
+      "OIL",
+      "PAYTM",
+      "OFSS",
+      "POLICYBZR",
+      "PIIND",
+      "PAGEIND",
+      "PATANJALI",
+      "PERSISTENT",
+      "PHOENIXLTD",
+      "PIDILITIND",
+      "POLYCAB",
+      "PFC",
+      "POWERGRID",
+      "PREMIERENE",
+      "PRESTIGE",
+      "PNB",
+      "RECLTD",
+      "RADICO",
+      "RVNL",
+      "RELIANCE",
+      "SBICARD",
+      "SBILIFE",
+      "SRF",
+      "MOTHERSON",
+      "SHRIRAMFIN",
+      "ENRIN",
+      "SIEMENS",
+      "SOLARINDS",
+      "SBIN",
+      "SAIL",
+      "SUNPHARMA",
+      "SUPREMEIND",
+      "SUZLON",
+      "SWIGGY",
+      "TVSMOTOR",
+      "TATACAP",
+      "TATACOMM",
+      "TCS",
+      "TATACONSUM",
+      "TMCV",
+      "TMPV",
+      "TATAPOWER",
+      "TATASTEEL",
+      "TECHM",
+      "TITAN",
+      "TORNTPHARM",
+      "TRENT",
+      "TIINDIA",
+      "UPL",
+      "ULTRACEMCO",
+      "UNIONBANK",
+      "UNITDSPR",
+      "VBL",
+      "VAML",
+      "VEDL",
+      "VMM",
+      "IDEA",
+      "VOLTAS",
+      "WAAREEENER",
+      "WIPRO",
+      "YESBANK",
+      "ZYDUSLIFE"
+    ],
+    "BANKNIFTY": [
+      "AUBANK",
+      "AXISBANK",
+      "BANKBARODA",
+      "CANBK",
+      "FEDERALBNK",
+      "HDFCBANK",
+      "ICICIBANK",
+      "IDFCFIRSTB",
+      "INDUSINDBK",
+      "KOTAKBANK",
+      "PNB",
+      "SBIN",
+      "UNIONBANK",
+      "YESBANK"
+    ]
+  },
+  "screened": [
+    "360ONE",
+    "ABB",
+    "ABCAPITAL",
+    "ADANIENSOL",
+    "ADANIENT",
+    "ADANIGREEN",
+    "ADANIPORTS",
+    "ADANIPOWER",
+    "AMBUJACEM",
+    "APARINDS",
+    "APLAPOLLO",
+    "APOLLOHOSP",
+    "ASHOKLEY",
+    "ASIANPAINT",
+    "ASTRAL",
+    "AUBANK",
+    "AUROPHARMA",
+    "AXISBANK",
+    "BAJAJ-AUTO",
+    "BAJAJFINSV",
+    "BAJFINANCE",
+    "BANKBARODA",
+    "BANKINDIA",
+    "BDL",
+    "BEL",
+    "BHARATFORG",
+    "BHARTIARTL",
+    "BHEL",
+    "BIOCON",
+    "BLUESTARCO",
+    "BOSCHLTD",
+    "BPCL",
+    "BRITANNIA",
+    "BSE",
+    "CANBK",
+    "CGPOWER",
+    "CHOLAFIN",
+    "CIPLA",
+    "COALINDIA",
+    "COCHINSHIP",
+    "COFORGE",
+    "COLPAL",
+    "CONCOR",
+    "CUMMINSIND",
+    "DABUR",
+    "DIVISLAB",
+    "DIXON",
+    "DLF",
+    "DMART",
+    "DRREDDY",
+    "EICHERMOT",
+    "ENRIN",
+    "ETERNAL",
+    "FEDERALBNK",
+    "FORTIS",
+    "GAIL",
+    "GLENMARK",
+    "GMRAIRPORT",
+    "GODFRYPHLP",
+    "GODREJCP",
+    "GODREJPROP",
+    "GRASIM",
+    "GVT&D",
+    "HAL",
+    "HAVELLS",
+    "HCLTECH",
+    "HDFCAMC",
+    "HDFCBANK",
+    "HDFCLIFE",
+    "HEROMOTOCO",
+    "HINDALCO",
+    "HINDPETRO",
+    "HINDUNILVR",
+    "HINDZINC",
+    "HYUNDAI",
+    "ICICIBANK",
+    "ICICIGI",
+    "IDEA",
+    "IDFCFIRSTB",
+    "INDHOTEL",
+    "INDIANB",
+    "INDIGO",
+    "INDUSINDBK",
+    "INDUSTOWER",
+    "INFY",
+    "IOC",
+    "IRFC",
+    "ITC",
+    "JINDALSTEL",
+    "JIOFIN",
+    "JSWENERGY",
+    "JSWSTEEL",
+    "JUBLFOOD",
+    "KALYANKJIL",
+    "KEI",
+    "KOTAKBANK",
+    "LAURUSLABS",
+    "LICHSGFIN",
+    "LICI",
+    "LODHA",
+    "LT",
+    "LTF",
+    "LTM",
+    "LUPIN",
+    "M&M",
+    "MAHABANK",
+    "MANKIND",
+    "MARICO",
+    "MARUTI",
+    "MAXHEALTH",
+    "MAZDOCK",
+    "MCX",
+    "MFSL",
+    "MOTHERSON",
+    "MOTILALOFS",
+    "MPHASIS",
+    "MUTHOOTFIN",
+    "NATIONALUM",
+    "NAUKRI",
+    "NESTLEIND",
+    "NHPC",
+    "NMDC",
+    "NTPC",
+    "NYKAA",
+    "OBEROIRLTY",
+    "OFSS",
+    "OIL",
+    "ONGC",
+    "PAGEIND",
+    "PATANJALI",
+    "PAYTM",
+    "PERSISTENT",
+    "PFC",
+    "PHOENIXLTD",
+    "PIDILITIND",
+    "PIIND",
+    "PNB",
+    "POLICYBZR",
+    "POLYCAB",
+    "POWERGRID",
+    "POWERINDIA",
+    "PREMIERENE",
+    "PRESTIGE",
+    "RADICO",
+    "RECLTD",
+    "RELIANCE",
+    "RVNL",
+    "SAIL",
+    "SBICARD",
+    "SBILIFE",
+    "SBIN",
+    "SHRIRAMFIN",
+    "SIEMENS",
+    "SOLARINDS",
+    "SRF",
+    "SUNPHARMA",
+    "SUPREMEIND",
+    "SUZLON",
+    "SWIGGY",
+    "TATACONSUM",
+    "TATAPOWER",
+    "TATASTEEL",
+    "TCS",
+    "TECHM",
+    "TIINDIA",
+    "TITAN",
+    "TMPV",
+    "TORNTPHARM",
+    "TRENT",
+    "TVSMOTOR",
+    "ULTRACEMCO",
+    "UNIONBANK",
+    "UNITDSPR",
+    "UPL",
+    "VBL",
+    "VEDL",
+    "VMM",
+    "VOLTAS",
+    "WAAREEENER",
+    "WIPRO",
+    "YESBANK",
+    "ZYDUSLIFE"
+  ]
+}

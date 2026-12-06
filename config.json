@@ -1,0 +1,70 @@
+{
+  "server": {
+    "port": 4318
+  },
+  "mcp": {
+    "market": {
+      "url": "https://mcp.nseindia.in/cmmkt/mcp",
+      "timeoutMs": 20000
+    },
+    "history": {
+      "url": "https://mcp.nseindia.in/bhavcopy/cm/mcp",
+      "timeoutMs": 30000
+    }
+  },
+  "session": {
+    "timezone": "Asia/Kolkata",
+    "open": "09:15",
+    "close": "15:30",
+    "rangeMinutes": 15,
+    "entryCutoff": "14:30",
+    "pollSeconds": 60
+  },
+  "filters": {
+    "minPrice": 50,
+    "maxPrice": 10000,
+    "minTurnoverCr": 5,
+    "minRangePct": 0.35,
+    "breakoutBufferPct": 0.1,
+    "minRvol": 1,
+    "atrPctBand": [1.2, 5]
+  },
+  "score": {
+    "profile": "balanced",
+    "maxSignalsPerSide": 15
+  },
+  "strikes": {
+    "bands": [
+      { "upTo": 50, "interval": 2.5 },
+      { "upTo": 250, "interval": 5 },
+      { "upTo": 500, "interval": 10 },
+      { "upTo": 1000, "interval": 20 },
+      { "upTo": 2500, "interval": 50 },
+      { "upTo": 5000, "interval": 100 },
+      { "upTo": null, "interval": 250 }
+    ],
+    "expiryRule": "last-thursday"
+  },
+  "alerts": {
+    "telegram": {
+      "enabled": true,
+      "botTokenEnv": "TELEGRAM_BOT_TOKEN",
+      "chatIdEnv": "TELEGRAM_CHAT_ID",
+      "minScore": 0,
+      "maxPerDay": 40,
+      "cooldownSeconds": 300,
+      "onlyDuringSession": true,
+      "heartbeat": true
+    }
+  },
+  "history": {
+    "enabled": true,
+    "days": 20,
+    "bootstrapConcurrency": 4,
+    "refreshHours": 12
+  },
+  "universe": {
+    "indices": ["NIFTY50", "NIFTY100", "NIFTY200", "BANKNIFTY"],
+    "refreshHours": 168
+  }
+}

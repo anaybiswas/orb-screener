@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ORB Screener — NSE F&amp;O</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <h1>ORB Screener</h1>
+        <span class="sub">NSE F&amp;O · opening range breakout</span>
+      </div>
+      <div class="status">
+        <span id="phase" class="pill pill-muted">connecting…</span>
+        <span id="alerts" class="pill pill-muted" title="Telegram alerts">alerts –</span>
+        <span id="clock" class="clock">--:--:-- IST</span>
+        <button id="refresh" class="btn" title="Re-poll the feed now">Refresh</button>
+      </div>
+    </header>
+
+    <div id="notices" class="notices"></div>
+
+    <section class="summary" id="summary">
+      <div class="card"><span class="card-label">Call side</span><strong id="count-call">–</strong></div>
+      <div class="card"><span class="card-label">Put side</span><strong id="count-put">–</strong></div>
+      <div class="card"><span class="card-label">Inside range</span><strong id="count-inside">–</strong></div>
+      <div class="card"><span class="card-label">Failed breakouts</span><strong id="count-failed">–</strong></div>
+      <div class="card"><span class="card-label">Universe</span><strong id="count-universe">–</strong></div>
+      <div class="card"><span class="card-label">History loaded</span><strong id="count-history">–</strong></div>
+    </section>
+
+    <section class="signals">
+      <div class="panel panel-call">
+        <h2>Call side <span class="hint">breakout above opening range</span></h2>
+        <div class="table-wrap"><table id="table-call"></table></div>
+      </div>
+      <div class="panel panel-put">
+        <h2>Put side <span class="hint">breakdown below opening range</span></h2>
+        <div class="table-wrap"><table id="table-put"></table></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>
+        Watchlist
+        <span class="hint" id="watchlist-meta"></span>
+        <input id="filter" class="filter" type="search" placeholder="filter symbol…" />
+      </h2>
+      <div class="table-wrap tall"><table id="table-all"></table></div>
+    </section>
+
+    <section class="panel config">
+      <h2>Settings <span class="hint">saved to config.json</span></h2>
+      <div class="config-grid">
+        <label>Opening range (min)<input id="cfg-range" type="number" min="1" max="120" /></label>
+        <label>Breakout buffer (%)<input id="cfg-buffer" type="number" min="0" step="0.01" /></label>
+        <label>Min RVOL<input id="cfg-rvol" type="number" min="0" step="0.1" /></label>
+        <label>Min turnover (₹cr)<input id="cfg-turnover" type="number" min="0" step="1" /></label>
+        <label>Poll (sec)<input id="cfg-poll" type="number" min="5" max="600" /></label>
+        <label>Score profile
+          <select id="cfg-profile">
+            <option value="balanced">balanced</option>
+            <option value="momentum">momentum</option>
+            <option value="reliability">reliability</option>
+          </select>
+        </label>
+      </div>
+      <div class="config-actions">
+        <button id="save" class="btn btn-primary">Save settings</button>
+        <button id="test-alert" class="btn" title="Send a Telegram test message">Test alert</button>
+        <span id="save-msg" class="save-msg"></span>
+      </div>
+    </section>
+
+    <footer class="disclaimer">
+      <strong>Not investment advice.</strong> Data from the public NSE MCP endpoints. Option strikes are
+      computed from the underlying price only — there is no option chain, OI, IV or premium data, so
+      every strike and expiry shown must be confirmed with your broker before trading. Positions
+      suggested here are directional biases on the underlying, not verified option contracts.
+    </footer>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

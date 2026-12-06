@@ -1,0 +1,4 @@
+{
+  "$comment": "NSE trading holidays as IST dates (YYYY-MM-DD). Intentionally empty: the feed staleness gate already suppresses signals on non-trading days. Add dates from the official NSE holiday list to skip polling entirely.",
+  "holidays": []
+}

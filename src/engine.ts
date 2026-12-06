@@ -1,0 +1,627 @@
+import { EventEmitter } from "node:events";
+import { existsSync } from "node:fs";
+import { appendFile, mkdir } from "node:fs/promises";
+import { join } from "node:path";
+import { SCORE_PROFILES } from "./config.js";
+import { HistoryStore } from "./data/history.js";
+import { fetchIndexQuotes, fetchQuotesDual, type DualQuoteResult, type IndexQuote } from "./data/market.js";
+
+import { McpClient, type ToolCaller } from "./mcp/client.js";
+import { resolveAlerter, type SignalAlerter } from "./notify/telegram.js";
+import { DATA_DIR } from "./paths.js";
+import { buildTargets, captureOpeningRange, evaluateBreakout, rangePct, round2, sideOf } from "./strategy/orb.js";
+import { scoreBreakout } from "./strategy/score.js";
+import { suggestStrike } from "./strategy/strikes.js";
+import type {
+  AppConfig,
+  BreakoutState,
+  Candidate,
+  EngineSnapshot,
+  EngineState,
+  MarketPhase,
+  OpeningRange,
+  Quote,
+  Side,
+  Signal,
+  StrikeSuggestion,
+  Targets,
+  UniverseFile,
+} from "./types.js";
+import { istNow, minutesToHHMM, parseHHMM, timestampMinutes, type IstNow } from "./util/time.js";
+
+const INDEX_SYMBOLS = ["NIFTY 50", "NIFTY BANK"];
+const STALE_AFTER_MINUTES = 15;
+
+/**
+ * Fraction of the session elapsed, used to put today's cumulative volume on the
+ * same footing as a full-day average. Outside the session the feed holds a
+ * completed day, so the fraction is 1 - not a tiny number that would inflate
+ * relative volume enormously.
+ */
+export function sessionFraction(nowMinutes: number, open: number, close: number): number {
+  const raw = (nowMinutes - open) / Math.max(1, close - open);
+  if (raw <= 0 || raw >= 1) return 1;
+  return Math.max(0.05, raw);
+}
+
+export function computePhase(config: AppConfig, now: ReturnType<typeof istNow>, isHoliday: boolean): MarketPhase {
+  if (isHoliday) return "holiday";
+  if (now.weekday === 0 || now.weekday === 6) return "closed";
+  const open = parseHHMM(config.session.open);
+  const close = parseHHMM(config.session.close);
+  const cutoff = parseHHMM(config.session.entryCutoff);
+  const m = now.minutes;
+  if (m < open) return "pre-open";
+  if (m < open + config.session.rangeMinutes) return "capturing-range";
+  if (m > close) return "closed";
+  if (m > cutoff) return "after-cutoff";
+  return "live";
+}
+
+export interface UniverseView {
+  symbolsFor(indices: string[]): string[];
+  indicesOf(symbol: string): string[];
+  lotOf(symbol: string): number | null;
+  isHoliday(date: string): boolean;
+  readonly generatedAt: string;
+  readonly counts: UniverseFile["counts"];
+}
+
+export interface EngineDeps {
+  market?: ToolCaller;
+  history?: ToolCaller;
+  /** Injectable clock so sessions can be simulated deterministically. */
+  clock?: () => IstNow;
+  /** Override the history cache file; null keeps history in memory only. */
+  historyCachePath?: string | null;
+  /** Override the signal CSV directory; null disables logging. */
+  sessionLogDir?: string | null;
+  /** Override the alerter; null disables alerts. */
+  alerts?: SignalAlerter | null;
+}
+
+export class ScreenerEngine extends EventEmitter {
+  private readonly market: ToolCaller;
+  private readonly historyClient: ToolCaller;
+  private readonly history: HistoryStore;
+  private readonly now: () => IstNow;
+  private readonly sessionLogDir: string | null;
+  private readonly alerter: SignalAlerter | null;
+  private readonly alertsEnabled: boolean;
+  private readonly alertsReason: string | null;
+
+  private ranges = new Map<string, OpeningRange>();
+  private prevStates = new Map<string, BreakoutState>();
+  private signals = new Map<string, Signal>();
+  private candidates: Candidate[] = [];
+  private indexQuotes = new Map<string, IndexQuote>();
+  private failedThisSession = new Set<string>();
+
+  private phase: MarketPhase = "closed";
+  private lastPollAt: string | null = null;
+  private feedTimestamp: string | null = null;
+  private feedSource: "market" | "history" | null = null;
+  private quotesBySource = { market: 0, history: 0 };
+  private rangeCapturedAt: string | null = null;
+  private rangeSource: "opening" | "approximate" | null = null;
+  private staleReason: string | null = null;
+
+  private timer: NodeJS.Timeout | null = null;
+  private polling = false;
+  private disposed = false;
+
+  /** Daily operational notices: armed, stale feed, session summary. */
+  private noticeDay: string | null = null;
+  private readonly noticesSent = new Set<string>();
+  private dayTally = { call: 0, put: 0 };
+
+  constructor(
+    private config: AppConfig,
+    private readonly universe: UniverseView,
+    deps: EngineDeps = {},
+  ) {
+    super();
+    this.market = deps.market ?? new McpClient(config.mcp.market.url, config.mcp.market.timeoutMs);
+    this.historyClient = deps.history ?? new McpClient(config.mcp.history.url, config.mcp.history.timeoutMs);
+    this.now = deps.clock ?? (() => istNow());
+    this.sessionLogDir = deps.sessionLogDir === undefined ? join(DATA_DIR, "sessions") : deps.sessionLogDir;
+
+    if (deps.alerts === undefined) {
+      const resolved = resolveAlerter(config.alerts.telegram, process.env);
+      this.alerter = resolved.alerter;
+      this.alertsEnabled = resolved.enabled;
+      this.alertsReason = resolved.reason;
+    } else {
+      this.alerter = deps.alerts;
+      this.alertsEnabled = deps.alerts !== null;
+      this.alertsReason = deps.alerts === null ? "disabled" : null;
+    }
+    const cachePath = deps.historyCachePath === undefined ? undefined : deps.historyCachePath;
+    this.history = cachePath === undefined
+      ? new HistoryStore(this.historyClient, config.history.refreshHours)
+      : new HistoryStore(this.historyClient, config.history.refreshHours, cachePath);
+  }
+
+  get universeSize(): number {
+    return this.universe.symbolsFor(this.config.universe.indices).length;
+  }
+
+  get historyLoaded(): number {
+    return this.history.size;
+  }
+
+  get configRef(): AppConfig {
+    return this.config;
+  }
+
+  async init(): Promise<void> {
+    await this.history.load();
+  }
+
+  /** Kicks off the (slow) per-symbol history bootstrap without blocking startup. */
+  startHistoryBootstrap(): void {
+    void this.bootstrapHistory()
+      .then(() => {
+        // Re-poll so RVOL/ATR light up as soon as the history lands, instead of
+        // waiting for the next scheduled poll.
+        if (!this.disposed && !this.polling) return this.refreshNow();
+        return undefined;
+      })
+      .catch((err: unknown) => this.pushError(`history bootstrap: ${(err as Error).message}`));
+  }
+
+  async bootstrapHistory(): Promise<void> {
+    if (!this.config.history.enabled) return;
+    const symbols = this.universe.symbolsFor(this.config.universe.indices);
+    await this.history.bootstrap(symbols, this.config.history.days, this.config.history.bootstrapConcurrency);
+  }
+
+  start(): void {
+    if (this.timer) return;
+    void this.tick();
+  }
+
+  stop(): void {
+    this.disposed = true;
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+  }
+
+  setConfig(next: AppConfig): void {
+    const indexChanged = JSON.stringify(next.universe.indices) !== JSON.stringify(this.config.universe.indices);
+    this.config = next;
+    if (indexChanged) {
+      this.ranges.clear();
+      this.prevStates.clear();
+      this.signals.clear();
+      this.startHistoryBootstrap();
+    }
+  }
+
+  private pushError(message: string): void {
+    const stamped = `${new Date().toISOString()} ${message}`;
+    this.lastErrors = [stamped, ...this.lastErrors].slice(0, 5);
+    this.emit("snapshot", this.getSnapshot());
+  }
+
+  private lastErrors: string[] = [];
+
+  async refreshNow(): Promise<EngineSnapshot> {
+    await this.tick(true);
+    return this.getSnapshot();
+  }
+
+  private async tick(force = false): Promise<void> {
+    if (this.disposed || this.polling) return;
+    this.polling = true;
+    try {
+      await this.pollOnce();
+    } catch (err) {
+      this.pushError((err as Error).message);
+    } finally {
+      this.polling = false;
+      if (!force) this.schedule();
+    }
+  }
+
+  private schedule(): void {
+    if (this.disposed) return;
+    const base = this.config.session.pollSeconds * 1000;
+    const interval = this.phase === "closed" || this.phase === "holiday" || this.phase === "pre-open" ? Math.max(120_000, base * 5) : base;
+    this.timer = setTimeout(() => void this.tick(), interval);
+  }
+
+  private async pollOnce(): Promise<void> {
+    const now = this.now();
+    if (this.noticeDay !== now.date) {
+      this.noticeDay = now.date;
+      this.noticesSent.clear();
+      this.dayTally = { call: 0, put: 0 };
+    }
+    // Transient Telegram send errors should not persist across polls.
+    this.alerter?.clearError();
+    this.phase = computePhase(this.config, now, this.universe.isHoliday(now.date));
+    const symbols = this.universe.symbolsFor(this.config.universe.indices);
+
+    const dual = await fetchQuotesDual(this.market, this.historyClient, symbols, now.date);
+    const quotes = dual.quotes;
+    this.lastPollAt = new Date().toISOString();
+    this.feedSource = dual.feedSource;
+    this.quotesBySource = dual.bySource;
+
+    // Only market-sourced quotes carry a real feed timestamp; history quotes are
+    // last-known prices with a synthetic timestamp, so they don't anchor staleness.
+    const marketQuotes = [...quotes.values()].filter((q) => q.source === "market");
+    const feedEntry = marketQuotes[0] ?? quotes.values().next().value;
+    this.feedTimestamp = feedEntry?.timestamp ?? null;
+
+    const evaluating = this.phase === "live" || this.phase === "after-cutoff";
+    const capturing = this.phase === "capturing-range";
+
+    if (capturing) {
+      this.ranges = captureOpeningRange(quotes.values(), now.clock);
+      this.rangeCapturedAt = now.clock;
+      this.rangeSource = "opening";
+    } else if (evaluating) {
+      if (!this.ranges.size) {
+        // Started mid-session: a true opening range cannot be recovered, so use
+        // the day's range so far and label it as approximate.
+        this.ranges = captureOpeningRange(quotes.values(), now.clock);
+        this.rangeCapturedAt = now.clock;
+        this.rangeSource = "approximate";
+      }
+      this.indexQuotes = await fetchIndexQuotes(this.market, INDEX_SYMBOLS);
+    }
+
+    this.staleReason = this.computeStaleReason(now, evaluating || capturing);
+
+    const open = parseHHMM(this.config.session.open);
+    const close = parseHHMM(this.config.session.close);
+    const frac = sessionFraction(now.minutes, open, close);
+    const bias = this.indexBias();
+
+    const built: Candidate[] = [];
+    for (const quote of quotes.values()) {
+      built.push(this.buildCandidate(quote, evaluating, frac, bias, now.date));
+    }
+    built.sort((a, b) => b.score - a.score || a.symbol.localeCompare(b.symbol));
+    this.candidates = built;
+
+    if (evaluating && !this.staleReason) {
+      this.updateSignals(built, now.clock);
+    }
+
+    this.maybeSendNotices(now);
+    this.emit("snapshot", this.getSnapshot());
+  }
+
+  /**
+   * Operational Telegram notices so a silent day is distinguishable from a
+   * dead screener: one "armed" message at the open, one warning if the feed
+   * goes stale, and one summary at the close.
+   */
+  private maybeSendNotices(now: IstNow): void {
+    if (!this.alerter || !this.config.alerts.telegram.heartbeat) return;
+
+    const open = parseHHMM(this.config.session.open);
+    const close = parseHHMM(this.config.session.close);
+    const total = this.universe.symbolsFor(this.config.universe.indices).length;
+
+    if (now.minutes >= open && now.minutes < close && !this.noticesSent.has("armed")) {
+      this.noticesSent.add("armed");
+      const seen = this.candidates.length;
+      const rangeEnd = minutesToHHMM(open + this.config.session.rangeMinutes);
+      const lines = [
+        `<b>ORB Screener armed</b> · ${now.date}`,
+        "",
+        seen === 0
+          ? `⚠️ The feed returned <b>0 of ${total}</b> symbols. No signals until it recovers.`
+          : `${seen}/${total} symbols · history ${this.history.size}/${total} · feed ${this.feedTimestamp ?? "n/a"}`,
+        this.rangeSource === "approximate"
+          ? "Started mid-session, so the opening range is <b>approximate</b> (day range so far)."
+          : `Range ${this.config.session.open}–${rangeEnd}, signals after that.`,
+        "",
+        "<i>Not investment advice.</i>",
+      ];
+      this.sendNotice(lines.join("\n"), `armed:${now.date}`);
+    }
+
+    const livePhase =
+      this.phase === "capturing-range" || this.phase === "live" || this.phase === "after-cutoff";
+    if (livePhase && this.staleReason && !this.noticesSent.has("stale")) {
+      this.noticesSent.add("stale");
+      this.sendNotice(
+        `<b>Feed problem</b> · ${now.date}\n${this.staleReason}\nSignals are suppressed until data is current.`,
+        `stale:${now.date}`,
+      );
+    }
+
+    if (
+      now.minutes >= close &&
+      !this.noticesSent.has("summary") &&
+      // Don't spam an empty summary if the app started after close with no activity.
+      (this.dayTally.call + this.dayTally.put > 0 || this.failedThisSession.size > 0 || this.signals.size > 0)
+    ) {
+      this.noticesSent.add("summary");
+      const top = [...this.signals.values()].sort((a, b) => b.score - a.score).slice(0, 3);
+      const lines = [
+        `<b>Session summary</b> · ${now.date}`,
+        "",
+        `Signals fired: <b>${this.dayTally.call} call</b> · <b>${this.dayTally.put} put</b>`,
+        `Failed breakouts: ${this.failedThisSession.size}`,
+      ];
+      if (top.length) {
+        lines.push("", "Still beyond the range at close:");
+        for (const s of top) lines.push(`• ${s.symbol} ${s.side.toUpperCase()} · score ${s.score.toFixed(1)}`);
+      }
+      lines.push("", "<i>Not investment advice.</i>");
+      this.sendNotice(lines.join("\n"), `summary:${now.date}`);
+    }
+  }
+
+  private sendNotice(text: string, key: string): void {
+    const alerter = this.alerter;
+    if (!alerter) return;
+    void alerter
+      .sendNotice(text, key)
+      .then((result) => {
+        if (result.sent) console.log(`[orb] notice sent: ${key}`);
+        else if (result.reason) console.log(`[orb] notice skipped: ${key} (${result.reason})`);
+      })
+      .catch((err: unknown) => console.error(`[orb] notice failed: ${(err as Error).message}`));
+  }
+
+  private computeStaleReason(now: ReturnType<typeof istNow>, livePhase: boolean): string | null {
+    if (!livePhase) return null;
+    if (!this.feedTimestamp) return "no feed timestamp yet";
+    const minutes = timestampMinutes(this.feedTimestamp);
+    if (minutes === null) return null;
+    const diff = now.minutes - minutes;
+    if (diff > STALE_AFTER_MINUTES) {
+      return `feed is ${diff} min behind (last tick ${this.feedTimestamp}) - signals suppressed`;
+    }
+    if (diff < -5) {
+      return `feed timestamp ${this.feedTimestamp} is in the future relative to IST clock`;
+    }
+    return null;
+  }
+
+  /** -1..+1: how strongly the tracked indices are leaning, measured against their open. */
+  private indexBias(): number | null {
+    if (!this.indexQuotes.size) return null;
+    const moves: number[] = [];
+    for (const idx of this.indexQuotes.values()) {
+      if (idx.open > 0) moves.push(((idx.last - idx.open) / idx.open) * 100);
+    }
+    if (!moves.length) return null;
+    const avg = moves.reduce((a, b) => a + b, 0) / moves.length;
+    return Math.max(-1, Math.min(1, avg / 0.5));
+  }
+
+  private buildCandidate(quote: Quote, evaluating: boolean, frac: number, bias: number | null, date: string): Candidate {
+    const range = this.ranges.get(quote.symbol) ?? null;
+    const gapPct = quote.prevClose > 0 && quote.open > 0 ? ((quote.open - quote.prevClose) / quote.prevClose) * 100 : 0;
+    const stats = this.history.get(quote.symbol);
+    const rvol =
+      stats?.avgVolume20d && stats.avgVolume20d > 0 && quote.volume > 0
+        ? quote.volume / stats.avgVolume20d / frac
+        : null;
+    const atrPct = stats?.dailyVolPct ?? null;
+
+    let state: BreakoutState = "inside";
+    let breakoutPct: number | null = null;
+    if (evaluating && range) {
+      const result = evaluateBreakout(
+        quote,
+        range,
+        { bufferPct: this.config.filters.breakoutBufferPct, minRangePct: this.config.filters.minRangePct },
+        this.prevStates.get(quote.symbol),
+      );
+      state = result.state;
+      breakoutPct = result.breakoutPct;
+      this.prevStates.set(quote.symbol, state);
+    }
+
+    const side = sideOf(state);
+    const indices = this.universe.indicesOf(quote.symbol);
+
+    let score = 0;
+    let reasons: string[] = [];
+    let strike: StrikeSuggestion | null = null;
+    let targets: Targets | null = null;
+
+    if (side && range) {
+      const scored = scoreBreakout(
+        { side, breakoutPct: breakoutPct ?? 0, rvol, atrPct, gapPct, turnoverCr: quote.turnoverCr },
+        {
+          weights: SCORE_PROFILES[this.config.score.profile],
+          atrBand: this.config.filters.atrPctBand,
+          minTurnoverCr: this.config.filters.minTurnoverCr,
+          indexBias: bias,
+        },
+      );
+      score = scored.score;
+      reasons = scored.reasons;
+      strike = suggestStrike(side, quote.ltp, date, this.config.strikes);
+      targets = buildTargets(range, side);
+    }
+
+    return {
+      symbol: quote.symbol,
+      quote,
+      side,
+      state,
+      openingRange: range,
+      breakoutPct: breakoutPct === null ? null : round2(breakoutPct),
+      rvol: rvol === null ? null : round2(rvol),
+      atrPct: atrPct === null ? null : round2(atrPct),
+      gapPct: round2(gapPct),
+      turnoverCr: round2(quote.turnoverCr),
+      score,
+      reasons,
+      strike,
+      targets,
+      indices,
+      lot: this.universe.lotOf(quote.symbol),
+    };
+  }
+
+  private passesGates(c: Candidate, frac: number): boolean {
+    const f = this.config.filters;
+    if (c.quote.ltp < f.minPrice || c.quote.ltp > f.maxPrice) return false;
+    if (c.turnoverCr < f.minTurnoverCr * Math.max(frac, 0.15)) return false;
+    if (!c.openingRange) return false;
+    if (rangePct(c.openingRange) < f.minRangePct) return false;
+    if (c.rvol !== null && c.rvol < f.minRvol) return false;
+    return true;
+  }
+
+  private updateSignals(candidates: Candidate[], clock: string): void {
+    const open = parseHHMM(this.config.session.open);
+    const close = parseHHMM(this.config.session.close);
+    const nowMinutes = parseHHMM(clock.slice(0, 5));
+    const frac = sessionFraction(nowMinutes, open, close);
+
+    const qualified = candidates.filter((c) => c.side && this.passesGates(c, frac));
+    const keep = new Set<string>();
+
+    for (const side of ["call", "put"] as Side[]) {
+      const top = qualified
+        .filter((c) => c.side === side)
+        .slice(0, this.config.score.maxSignalsPerSide);
+      for (const candidate of top) {
+        keep.add(candidate.symbol);
+        const existing = this.signals.get(candidate.symbol);
+        if (existing) {
+          existing.lastSeenAt = clock;
+          existing.quote = candidate.quote;
+          existing.score = candidate.score;
+          existing.breakoutPct = candidate.breakoutPct;
+          existing.rvol = candidate.rvol;
+          existing.reasons = candidate.reasons;
+        } else {
+          const signal: Signal = {
+            ...candidate,
+            side,
+            firstSeenAt: clock,
+            lastSeenAt: clock,
+          };
+          this.signals.set(candidate.symbol, signal);
+          if (side === 'call') this.dayTally.call += 1;
+          else this.dayTally.put += 1;
+          void this.logSignal(signal);
+          this.fireAlert(signal, clock);
+        }
+      }
+    }
+
+    for (const [symbol] of [...this.signals]) {
+      if (keep.has(symbol)) continue;
+      const current = candidates.find((c) => c.symbol === symbol);
+      if (current && (current.state === "failed-call" || current.state === "failed-put")) {
+        this.failedThisSession.add(symbol);
+      }
+      this.signals.delete(symbol);
+    }
+  }
+
+  private fireAlert(signal: Signal, clock: string): void {
+    if (!this.alerter) return;
+    const inSession = this.phase === "live" || this.phase === "after-cutoff" || this.phase === "capturing-range";
+    void this.alerter
+      .notify(signal, { date: this.now().date, clock, isSession: inSession })
+      .then((result) => {
+        if (!result.sent && result.reason) console.log(`[orb] alert skipped for ${signal.symbol}: ${result.reason}`);
+        else if (result.sent) console.log(`[orb] alert sent: ${signal.symbol} ${signal.side}`);
+        this.emit("snapshot", this.getSnapshot());
+      })
+      .catch((err: unknown) => console.error(`[orb] alert failed: ${(err as Error).message}`));
+  }
+
+  /** Sends a one-off Telegram message to confirm the credentials work. */
+  async testAlert(): Promise<{ ok: boolean; reason?: string }> {
+    if (!this.alerter) return { ok: false, reason: this.alertsReason ?? "alerts disabled" };
+    const result = await this.alerter.sendTest(this.now().clock);
+    return result.sent ? { ok: true } : { ok: false, reason: result.reason };
+  }
+
+  private async logSignal(signal: Signal): Promise<void> {
+    if (!this.sessionLogDir) return;
+    const now = this.now();
+    const dir = this.sessionLogDir;
+    const file = join(dir, `signals-${now.date}.csv`);
+    const header =
+      "captured_at,symbol,side,ltp,or_high,or_low,breakout_pct,rvol,atr_pct,gap_pct,turnover_cr,score,strike,option_type,expiry,stop,t1,t2,indices,lot,reasons\n";
+    const row = [
+      new Date().toISOString(),
+      signal.symbol,
+      signal.side,
+      signal.quote.ltp,
+      signal.openingRange?.high ?? "",
+      signal.openingRange?.low ?? "",
+      signal.breakoutPct ?? "",
+      signal.rvol ?? "",
+      signal.atrPct ?? "",
+      signal.gapPct,
+      signal.turnoverCr,
+      signal.score,
+      signal.strike?.strike ?? "",
+      signal.strike?.optionType ?? "",
+      signal.strike?.expiry ?? "",
+      signal.targets?.stop ?? "",
+      signal.targets?.t1 ?? "",
+      signal.targets?.t2 ?? "",
+      signal.indices.join("|"),
+      signal.lot ?? "",
+      `"${signal.reasons.join("; ")}"`,
+    ].join(",");
+    try {
+      await mkdir(dir, { recursive: true });
+      const headerNeeded = !(await import("node:fs")).existsSync(file);
+      await appendFile(file, (headerNeeded ? header : "") + row + "\n");
+    } catch (err) {
+      this.pushError(`csv log: ${(err as Error).message}`);
+    }
+  }
+
+  getSnapshot(): EngineSnapshot {
+    const now = this.now();
+    const counts = { call: 0, put: 0, inside: 0, failed: 0 };
+    for (const c of this.candidates) {
+      if (c.state === "call") counts.call += 1;
+      else if (c.state === "put") counts.put += 1;
+      else if (c.state === "inside") counts.inside += 1;
+      else counts.failed += 1;
+    }
+
+    const state: EngineState = {
+      phase: this.phase,
+      istTime: now.clock,
+      marketDate: now.date,
+      rangeCapturedAt: this.rangeCapturedAt,
+      rangeSource: this.rangeSource,
+      lastPollAt: this.lastPollAt,
+      feedTimestamp: this.feedTimestamp,
+      feedSource: this.feedSource,
+      quotesBySource: { ...this.quotesBySource },
+      stale: this.staleReason !== null,
+      staleReason: this.staleReason,
+      universeSize: this.universeSize,
+      quotesSeen: this.candidates.length,
+      historyLoaded: this.history.size,
+      errors: this.lastErrors,
+      config: this.config,
+      universe: { generatedAt: this.universe.generatedAt, counts: this.universe.counts },
+      alerts: {
+        enabled: this.alertsEnabled,
+        reason: this.alertsReason,
+        sentToday: this.alerter?.status.sentToday ?? 0,
+        lastError: this.alerter?.status.lastError ?? null,
+      },
+      summary: { ...counts, failed: counts.failed + this.failedThisSession.size },
+    };
+
+    const signals = [...this.signals.values()].sort((a, b) => b.score - a.score);
+    return { state, candidates: this.candidates, signals };
+  }
+}

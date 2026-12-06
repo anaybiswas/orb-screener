@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: orb-screener
+    env: node
+    plan: free
+    region: frankfurt   # closest to IST; change to oregon if preferred
+    buildCommand: "npm ci && npm run build"
+    startCommand: "node dist/server.js"
+    envVars:
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
