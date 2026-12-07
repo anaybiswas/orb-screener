@@ -51,7 +51,7 @@
       "botTokenEnv": "TELEGRAM_BOT_TOKEN",
       "chatIdEnv": "TELEGRAM_CHAT_ID",
       "minScore": 0,
-      "maxPerDay": 150,
+      "maxPerDay": 999999,
       "cooldownSeconds": 300,
       "onlyDuringSession": true,
       "heartbeat": true
