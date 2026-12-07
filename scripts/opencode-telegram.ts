@@ -9,6 +9,8 @@
  * Bot: @OptimusTerminusBot
  * Chat ID: 5816043556
  */
+export {};
+
 const BOT_TOKEN = "9004406712:AAEk46aoGELtxYTHxjrlx7c6yzhNP_nPuNQ";
 const CHAT_ID = "5816043556";
 const message = process.argv.slice(2).join(" ") || "Hello from OpenCode";

@@ -18,6 +18,7 @@
     "replay": "tsx scripts/replay.ts",
     "telegram:whoami": "tsx scripts/telegram-whoami.ts",
     "telegram:send": "tsx scripts/opencode-telegram.ts",
+    "telegram:poll": "tsx scripts/telegram-poll.ts",
     "service:install": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install-autostart.ps1",
     "service:remove": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/uninstall-autostart.ps1"
   },
