@@ -51,6 +51,11 @@ export const DEFAULT_CONFIG: AppConfig = {
       onlyDuringSession: true,
       heartbeat: true,
     },
+    googleSheets: {
+      enabled: false,
+      serviceAccountPath: null,
+      sheetId: null,
+    },
   },
   strikes: {
     bands: [
@@ -147,6 +152,11 @@ export function validateConfig(input: AppConfig): AppConfig {
   t.cooldownSeconds = Math.max(0, Math.trunc(num(t.cooldownSeconds, 300)));
   t.onlyDuringSession = Boolean(t.onlyDuringSession);
   t.heartbeat = Boolean(t.heartbeat);
+
+  const gs = c.alerts.googleSheets;
+  gs.enabled = Boolean(gs.enabled);
+  gs.serviceAccountPath = gs.serviceAccountPath === undefined ? null : String(gs.serviceAccountPath || "");
+  gs.sheetId = gs.sheetId === undefined ? null : String(gs.sheetId || "");
 
   if (!(c.score.profile in SCORE_PROFILES)) throw new Error(`score.profile must be one of ${Object.keys(SCORE_PROFILES).join(", ")}`);
   c.score.maxSignalsPerSide = Math.min(50, Math.max(1, Math.trunc(num(c.score.maxSignalsPerSide, 15))));

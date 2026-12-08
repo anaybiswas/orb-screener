@@ -116,6 +116,14 @@ export interface TelegramAlertConfig {
   heartbeat: boolean;
 }
 
+export interface GoogleSheetsAlertConfig {
+  enabled: boolean;
+  /** Path to the service account JSON key file. */
+  serviceAccountPath: string | null;
+  /** Google Sheet ID (the long ID in the sheet URL). */
+  sheetId: string | null;
+}
+
 export interface AlertStatus {
   enabled: boolean;
   reason: string | null;
@@ -163,7 +171,7 @@ export interface AppConfig {
     minConditionsPassed: number;
   };
   score: { profile: "balanced" | "momentum" | "reliability"; maxSignalsPerSide: number };
-  alerts: { telegram: TelegramAlertConfig };
+  alerts: { telegram: TelegramAlertConfig; googleSheets: GoogleSheetsAlertConfig };
   strikes: {
     bands: { upTo: number | null; interval: number }[];
     expiryRule: "last-thursday";

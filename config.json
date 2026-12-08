@@ -62,6 +62,11 @@
       "cooldownSeconds": 300,
       "onlyDuringSession": true,
       "heartbeat": true
+    },
+    "googleSheets": {
+      "enabled": false,
+      "serviceAccountPath": null,
+      "sheetId": null
     }
   },
   "history": {

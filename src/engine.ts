@@ -8,6 +8,8 @@ import { fetchIndexQuotes, fetchQuotesDual, type DualQuoteResult, type IndexQuot
 
 import { McpClient, type ToolCaller } from "./mcp/client.js";
 import { resolveAlerter, type SignalAlerter } from "./notify/telegram.js";
+import { CsvSignalLogger } from "./notify/csv-logger.js";
+import { GoogleSheetsLogger } from "./notify/sheets.js";
 import { DATA_DIR } from "./paths.js";
 import { buildTargets, captureOpeningRange, evaluateBreakout, rangePct, round2, sideOf } from "./strategy/orb.js";
 import { scoreBreakout } from "./strategy/score.js";
@@ -78,6 +80,10 @@ export interface EngineDeps {
   sessionLogDir?: string | null;
   /** Override the alerter; null disables alerts. */
   alerts?: SignalAlerter | null;
+  /** CSV signal logger; null disables CSV logging. */
+  csvLogger?: CsvSignalLogger | null;
+  /** Google Sheets signal logger; null disables sheet logging. */
+  sheetsLogger?: GoogleSheetsLogger | null;
 }
 
 export class ScreenerEngine extends EventEmitter {
@@ -89,6 +95,8 @@ export class ScreenerEngine extends EventEmitter {
   private readonly alerter: SignalAlerter | null;
   private readonly alertsEnabled: boolean;
   private readonly alertsReason: string | null;
+  private readonly csvLogger: CsvSignalLogger | null;
+  private readonly sheetsLogger: GoogleSheetsLogger | null;
 
   private ranges = new Map<string, OpeningRange>();
   private prevStates = new Map<string, BreakoutState>();
@@ -140,6 +148,12 @@ export class ScreenerEngine extends EventEmitter {
     this.history = cachePath === undefined
       ? new HistoryStore(this.historyClient, config.history.refreshHours)
       : new HistoryStore(this.historyClient, config.history.refreshHours, cachePath);
+
+    this.csvLogger = deps.csvLogger ?? new CsvSignalLogger(join(DATA_DIR, "signals-log.csv"));
+    this.sheetsLogger = deps.sheetsLogger ?? new GoogleSheetsLogger(
+      config.alerts.googleSheets.serviceAccountPath,
+      config.alerts.googleSheets.sheetId,
+    );
   }
 
   get universeSize(): number {
@@ -629,6 +643,62 @@ export class ScreenerEngine extends EventEmitter {
         this.emit("snapshot", this.getSnapshot());
       })
       .catch((err: unknown) => console.error(`[orb] alert failed: ${(err as Error).message}`));
+
+    // Also log to CSV and Google Sheets for fakeout tracking
+    void this.logSignalToSheets(signal, clock);
+  }
+
+  private async logSignalToSheets(signal: Signal, clock: string): Promise<void> {
+    const row = {
+      symbol: signal.symbol,
+      side: signal.side,
+      state: signal.state,
+      ltp: signal.quote.ltp,
+      breakoutPct: signal.breakoutPct,
+      rvol: signal.rvol,
+      score: signal.score,
+      conditionsPassed: signal.conditionsPassed,
+      totalConditions: signal.totalConditions,
+      strike: signal.strike,
+      targets: signal.targets,
+      lot: signal.lot,
+      firstSeenAt: signal.firstSeenAt,
+    };
+
+    // Log to CSV (always on)
+    if (this.csvLogger) {
+      try {
+        await this.csvLogger.log(row);
+      } catch (err) {
+        console.error(`[orb] CSV log failed: ${(err as Error).message}`);
+      }
+    }
+
+    // Log to Google Sheets (if configured)
+    if (this.sheetsLogger) {
+      try {
+        await this.sheetsLogger.log({
+          timestamp: signal.firstSeenAt,
+          symbol: signal.symbol,
+          side: signal.side,
+          state: signal.state,
+          ltp: signal.quote.ltp,
+          breakoutPct: signal.breakoutPct,
+          rvol: signal.rvol,
+          score: signal.score,
+          conditionsPassed: signal.conditionsPassed,
+          totalConditions: signal.totalConditions,
+          strike: signal.strike?.strike == null ? null : String(signal.strike.strike),
+          stop: signal.targets?.stop ?? null,
+          t1: signal.targets?.t1 ?? null,
+          t2: signal.targets?.t2 ?? null,
+          lot: signal.lot ?? null,
+          firstSeenAt: signal.firstSeenAt,
+        });
+      } catch (err) {
+        console.error(`[orb] Google Sheets log failed: ${(err as Error).message}`);
+      }
+    }
   }
 
   /** Sends a one-off Telegram message to confirm the credentials work. */
