@@ -282,7 +282,7 @@ export class ScreenerEngine extends EventEmitter {
 
     const built: Candidate[] = [];
     for (const quote of quotes.values()) {
-      built.push(this.buildCandidate(quote, evaluating, frac, bias, now.date));
+      built.push(this.buildCandidate(quote, evaluating, frac, bias, now.date, now.minutes));
     }
     built.sort((a, b) => b.score - a.score || a.symbol.localeCompare(b.symbol));
     this.candidates = built;
@@ -398,7 +398,7 @@ export class ScreenerEngine extends EventEmitter {
     return Math.max(-1, Math.min(1, avg / 0.5));
   }
 
-  private buildCandidate(quote: Quote, evaluating: boolean, frac: number, bias: number | null, date: string): Candidate {
+  private buildCandidate(quote: Quote, evaluating: boolean, frac: number, bias: number | null, date: string, nowMinutes: number): Candidate {
     const range = this.ranges.get(quote.symbol) ?? null;
     const gapPct = quote.prevClose > 0 && quote.open > 0 ? ((quote.open - quote.prevClose) / quote.prevClose) * 100 : 0;
     const stats = this.history.get(quote.symbol);
@@ -407,6 +407,13 @@ export class ScreenerEngine extends EventEmitter {
         ? quote.volume / stats.avgVolume20d / frac
         : null;
     const atrPct = stats?.dailyVolPct ?? null;
+
+    // VWAP = turnover (rupees) / volume (shares). turnoverCr is in crores (1 crore = 10^7).
+    const vwap = quote.volume > 0 ? (quote.turnoverCr * 1e7) / quote.volume : null;
+
+    // Candle body ratio: |close - open| / (high - low). Shows conviction.
+    const candleBodyRange = Math.max(quote.high - quote.low, 0.001);
+    const bodyRatio = Math.abs(quote.ltp - quote.open) / candleBodyRange;
 
     let state: BreakoutState = "inside";
     let breakoutPct: number | null = null;
@@ -424,6 +431,49 @@ export class ScreenerEngine extends EventEmitter {
 
     const side = sideOf(state);
     const indices = this.universe.indicesOf(quote.symbol);
+
+    // --- Condition tracking for fakeout reduction ---
+    let conditionsPassed = 0;
+    let totalConditions = 0;
+
+    // Condition 1: Breakout above/below opening range (always required)
+    if (side && range) {
+      conditionsPassed += 1;
+      totalConditions += 1;
+
+      // Condition 2: Close above VWAP (call) / below VWAP (put)
+      if (this.config.filters.requireCloseAboveVWAP && vwap !== null) {
+        totalConditions += 1;
+        const vwapOk = side === "call" ? quote.ltp > vwap : quote.ltp < vwap;
+        if (vwapOk) conditionsPassed += 1;
+      }
+
+      // Condition 3: Volume strength (RVOL >= minRvol, default 1.5)
+      totalConditions += 1;
+      if (rvol !== null && rvol >= this.config.filters.minRvol) conditionsPassed += 1;
+
+      // Condition 4: High above previous close (call) / low below previous close (put)
+      if (this.config.filters.requireHighAbovePrevClose && quote.prevClose > 0) {
+        totalConditions += 1;
+        const prevHighOk = side === "call" ? quote.high > quote.prevClose : quote.low < quote.prevClose;
+        if (prevHighOk) conditionsPassed += 1;
+      }
+
+      // Condition 5: Strong candle body (> 50% of range)
+      if (this.config.filters.requireStrongCandle) {
+        totalConditions += 1;
+        if (bodyRatio >= 0.5) conditionsPassed += 1;
+      }
+
+      // Condition 6: Breakout distance beyond edge >= minBreakoutDistancePct
+      totalConditions += 1;
+      const breakoutDistancePct = side === "call"
+        ? ((quote.ltp - range.high) / range.high) * 100
+        : ((range.low - quote.ltp) / range.low) * 100;
+      if (breakoutDistancePct >= this.config.filters.minBreakoutDistancePct) conditionsPassed += 1;
+    } else {
+      totalConditions = 0;
+    }
 
     let score = 0;
     let reasons: string[] = [];
@@ -463,16 +513,59 @@ export class ScreenerEngine extends EventEmitter {
       targets,
       indices,
       lot: this.universe.lotOf(quote.symbol),
+      conditionsPassed,
+      totalConditions,
     };
   }
 
-  private passesGates(c: Candidate, frac: number): boolean {
+  private passesGates(c: Candidate, frac: number, nowMinutes: number, bias: number | null): boolean {
     const f = this.config.filters;
     if (c.quote.ltp < f.minPrice || c.quote.ltp > f.maxPrice) return false;
     if (c.turnoverCr < f.minTurnoverCr * Math.max(frac, 0.15)) return false;
     if (!c.openingRange) return false;
     if (rangePct(c.openingRange) < f.minRangePct) return false;
     if (c.rvol !== null && c.rvol < f.minRvol) return false;
+
+    // VWAP filter: close must be above VWAP (call) / below VWAP (put)
+    if (f.requireCloseAboveVWAP && c.quote.volume > 0) {
+      const vwap = (c.turnoverCr * 1e7) / c.quote.volume;
+      if (c.side === "call" && c.quote.ltp <= vwap) return false;
+      if (c.side === "put" && c.quote.ltp >= vwap) return false;
+    }
+
+    // Previous high filter: high above prev close (call) / low below prev close (put)
+    if (f.requireHighAbovePrevClose && c.quote.prevClose > 0) {
+      if (c.side === "call" && c.quote.high <= c.quote.prevClose) return false;
+      if (c.side === "put" && c.quote.low >= c.quote.prevClose) return false;
+    }
+
+    // Strong candle body: body must be > 50% of candle range (momentum, not doji)
+    if (f.requireStrongCandle && c.quote.high > c.quote.low) {
+      const bodyRatio = Math.abs(c.quote.ltp - c.quote.open) / (c.quote.high - c.quote.low);
+      if (bodyRatio < 0.5) return false;
+    }
+
+    // Breakout distance: must break beyond edge by at least minBreakoutDistancePct
+    if (f.minBreakoutDistancePct > 0 && c.openingRange) {
+      const range = c.openingRange;
+      const breakoutDistPct = c.side === "call"
+        ? ((c.quote.ltp - range.high) / range.high) * 100
+        : ((range.low - c.quote.ltp) / range.low) * 100;
+      if (breakoutDistPct < f.minBreakoutDistancePct) return false;
+    }
+
+    // Time filter: breakouts after this time only (avoid opening chaos)
+    if (f.requireTimeAfter > 0 && nowMinutes < f.requireTimeAfter) return false;
+
+    // Index alignment: index bias must align with breakout direction
+    if (f.requireIndexAlignment && bias !== null) {
+      if (c.side === "call" && bias <= 0) return false; // call needs bullish bias
+      if (c.side === "put" && bias >= 0) return false;   // put needs bearish bias
+    }
+
+    // Minimum conditions passed
+    if (c.conditionsPassed < f.minConditionsPassed) return false;
+
     return true;
   }
 
@@ -482,7 +575,7 @@ export class ScreenerEngine extends EventEmitter {
     const nowMinutes = parseHHMM(clock.slice(0, 5));
     const frac = sessionFraction(nowMinutes, open, close);
 
-    const qualified = candidates.filter((c) => c.side && this.passesGates(c, frac));
+    const qualified = candidates.filter((c) => c.side && this.passesGates(c, frac, nowMinutes, this.indexBias()));
     const keep = new Set<string>();
 
     for (const side of ["call", "put"] as Side[]) {

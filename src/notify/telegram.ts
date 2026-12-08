@@ -75,6 +75,7 @@ export function formatSignal(signal: Signal, clock: string): string {
     `LTP ${money(signal.quote.ltp)} (breakout ${(signal.breakoutPct ?? 0) >= 0 ? "+" : ""}${(signal.breakoutPct ?? 0).toFixed(2)}%)`,
     `Range ${money(signal.openingRange?.low)} – ${money(signal.openingRange?.high)}`,
     `RVOL ${signal.rvol === null ? "–" : `${signal.rvol.toFixed(1)}x`} · ATR ${signal.atrPct === null ? "–" : `${signal.atrPct.toFixed(1)}%`} · <b>score ${signal.score.toFixed(1)}</b>`,
+    `Conditions ${signal.conditionsPassed}/${signal.totalConditions}`,
     "",
   ];
 

@@ -46,10 +46,13 @@ npm run replay     # print a scripted call/put table without waiting for the mar
    → put side. Falling back inside the range marks a **failed breakout** and drops the signal.
 3. **Gates** — price band, turnover floor scaled to time of day, minimum range width,
    and a relative-volume minimum.
-4. **Score (0–100)** — weighted blend of breakout distance, RVOL, ATR fit, gap alignment,
+4. **Fakeout filters** — close above VWAP (call) / below VWAP (put), high above previous
+   close (call) / low below previous close (put), and a minimum conditions-passed count.
+   These reject breakouts that lack supporting volume or structure.
+5. **Score (0–100)** — weighted blend of breakout distance, RVOL, ATR fit, gap alignment,
    index alignment (Nifty 50 / Nifty Bank vs their open) and liquidity. Profiles:
    `balanced` (default), `momentum`, `reliability`.
-5. **Suggestion** — ATM strike on the NSE strike grid for the stock's price band, plus
+6. **Suggestion** — ATM strike on the NSE strike grid for the stock's price band, plus
    a computed nearest monthly expiry. 1R = the opening range height; stop at the opposite edge.
 
 Signals are suppressed entirely if the feed timestamp lags more than 15 minutes during
@@ -169,8 +172,9 @@ Policy (in `config.json` under `alerts.telegram`):
 | `heartbeat` | true | Send an `armed` notice at 09:15, a warning if the feed goes stale, and a summary at 15:30 |
 
 An alert is sent when a signal is **first created**, not on every poll. Each message
-carries the direction, range, RVOL, score, suggested strike, stop and targets, plus the
-same "derived from price only, verify with your broker" caveat as the dashboard. The
+carries the direction, range, RVOL, score, conditions passed (e.g. `3/4`), suggested
+strike, stop and targets, plus the same "derived from price only, verify with your broker"
+caveat as the dashboard. The
 header shows `alerts on · N`; if something is wrong it turns `alerts off` with the
 reason, and you can send a test from **Settings → Test alert**.
 
@@ -190,6 +194,9 @@ Alerts are off unless both variables are present, so a fresh clone never fails t
 | `filters.minRvol` | 1.0 | Minimum relative volume |
 | `filters.minTurnoverCr` | 5 | Liquidity floor (scaled by elapsed session) |
 | `filters.atrPctBand` | [1.2, 5.0] | Preferred daily volatility band |
+| `filters.requireCloseAboveVWAP` | true | LTP must be above VWAP (call) / below VWAP (put) |
+| `filters.requireHighAbovePrevClose` | true | High above prev close (call) / low below prev close (put) |
+| `filters.minConditionsPassed` | 3 | Minimum conditions that must pass (max 5) |
 | `score.profile` | balanced | Weighting preset |
 | `strikes.bands` | see file | Price → strike interval mapping |
 

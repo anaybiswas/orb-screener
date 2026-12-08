@@ -29,8 +29,15 @@ export const DEFAULT_CONFIG: AppConfig = {
     minTurnoverCr: 5,
     minRangePct: 0.35,
     breakoutBufferPct: 0.1,
-    minRvol: 1.0,
+    minRvol: 1.5,
     atrPctBand: [1.2, 5.0],
+    requireCloseAboveVWAP: true,
+    requireHighAbovePrevClose: true,
+    requireStrongCandle: true,
+    minBreakoutDistancePct: 0.05,
+    requireTimeAfter: 930,
+    requireIndexAlignment: true,
+    minConditionsPassed: 4,
   },
   score: { profile: "balanced", maxSignalsPerSide: 15 },
   alerts: {
@@ -118,6 +125,13 @@ export function validateConfig(input: AppConfig): AppConfig {
   f.minRangePct = Math.max(0, num(f.minRangePct, 0.35));
   f.breakoutBufferPct = Math.max(0, num(f.breakoutBufferPct, 0.1));
   f.minRvol = Math.max(0, num(f.minRvol, 1));
+  f.requireCloseAboveVWAP = Boolean(f.requireCloseAboveVWAP);
+  f.requireHighAbovePrevClose = Boolean(f.requireHighAbovePrevClose);
+  f.requireStrongCandle = Boolean(f.requireStrongCandle);
+  f.minBreakoutDistancePct = Math.max(0, num(f.minBreakoutDistancePct, 0.05));
+  f.requireTimeAfter = Math.max(0, Math.trunc(num(f.requireTimeAfter, 930)));
+  f.requireIndexAlignment = Boolean(f.requireIndexAlignment);
+  f.minConditionsPassed = Math.min(5, Math.max(1, Math.trunc(num(f.minConditionsPassed, 3))));
 
   const band = Array.isArray(f.atrPctBand) ? f.atrPctBand : [1.2, 5];
   const lo = Math.max(0, num(band[0], 1.2));

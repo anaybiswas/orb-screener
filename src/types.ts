@@ -71,6 +71,10 @@ export interface Candidate {
   targets: Targets | null;
   indices: string[];
   lot: number | null;
+  /** How many of the enabled ORB quality conditions passed. */
+  conditionsPassed: number;
+  /** Total number of enabled conditions. */
+  totalConditions: number;
 }
 
 export interface Signal extends Candidate {
@@ -150,6 +154,13 @@ export interface AppConfig {
     breakoutBufferPct: number;
     minRvol: number;
     atrPctBand: [number, number];
+    requireCloseAboveVWAP: boolean;
+    requireHighAbovePrevClose: boolean;
+    requireStrongCandle: boolean;
+    minBreakoutDistancePct: number;
+    requireTimeAfter: number;
+    requireIndexAlignment: boolean;
+    minConditionsPassed: number;
   };
   score: { profile: "balanced" | "momentum" | "reliability"; maxSignalsPerSide: number };
   alerts: { telegram: TelegramAlertConfig };

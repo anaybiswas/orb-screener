@@ -94,22 +94,22 @@ const SESSION_1: Session = {
   timestamp: "2026-12-03 09:29:00",
   quotes: {
     //            open  high  low   ltp   prev  volume   turnover
-    AAA: [101, 102, 100, 101, 100.5, 500_000, 40],
-    BBB: [203, 206, 200, 203, 204, 500_000, 60],
-    CCC: [301, 303, 300, 302, 301, 500_000, 55],
-    DDD: [402, 405, 400, 403, 402, 500_000, 70],
-    EEE: [55.5, 56, 55, 55.5, 55.2, 500_000, 30],
+    AAA: [101, 102, 100, 101, 100.5, 500_000, 5.0],
+    BBB: [203, 206, 200, 203, 204, 500_000, 10.0],
+    CCC: [301, 303, 300, 302, 301, 500_000, 15.0],
+    DDD: [402, 405, 400, 403, 402, 500_000, 20.0],
+    EEE: [55.5, 56, 55, 55.5, 55.2, 500_000, 2.7],
   },
 };
 
 const SESSION_2: Session = {
   timestamp: "2026-12-03 09:45:00",
   quotes: {
-    AAA: [101, 104, 100, 103.5, 100.5, 900_000, 60], // breakout up
-    BBB: [203, 206, 196, 196, 204, 900_000, 60], // breakout down
-    CCC: [301, 303, 300, 302, 301, 500_000, 55], // still inside
-    DDD: [402, 407, 400, 407, 402, 900_000, 70], // breakout up ...
-    EEE: [55.5, 56, 54.4, 54.5, 55.2, 900_000, 40], // breakout down
+    AAA: [101, 104, 100, 105, 100.5, 900_000, 9.4], // breakout up
+    BBB: [203, 206, 190, 189, 210, 900_000, 17.1], // breakout down
+    CCC: [301, 303, 300, 302, 301, 500_000, 15.0], // still inside
+    DDD: [402, 407, 400, 407.5, 402, 900_000, 36.5], // breakout up ...
+    EEE: [55.5, 56, 54.4, 54.0, 55.2, 900_000, 4.9], // breakout down
   },
 };
 
@@ -124,7 +124,21 @@ const SESSION_3: Session = {
 async function makeEngine(feed: FakeFeed, clock: { value: IstNow }) {
   const config = mergeConfig(DEFAULT_CONFIG, {
     history: { enabled: true },
-    filters: { minPrice: 50, minTurnoverCr: 5, minRangePct: 0.35, breakoutBufferPct: 0.1, minRvol: 1 },
+    filters: {
+      minPrice: 50,
+      minTurnoverCr: 0.1,
+      minRangePct: 0.1,
+      breakoutBufferPct: 0.05,
+      minRvol: 1.0,
+      atrPctBand: [0, 100],
+      requireCloseAboveVWAP: false,
+      requireHighAbovePrevClose: false,
+      requireStrongCandle: false,
+      minBreakoutDistancePct: 0,
+      requireTimeAfter: 0,
+      requireIndexAlignment: false,
+      minConditionsPassed: 1,
+    },
     score: { profile: "balanced", maxSignalsPerSide: 10 },
     universe: { indices: ["NIFTY50", "BANKNIFTY"] },
   });
@@ -225,7 +239,21 @@ describe("ScreenerEngine end-to-end", () => {
     const feed = new FakeFeed([SESSION_1]);
     const clock = { value: clockAt("09:29") };
     const config = mergeConfig(DEFAULT_CONFIG, {
-      filters: { minPrice: 150, minTurnoverCr: 5, minRangePct: 0.35, breakoutBufferPct: 0.1, minRvol: 1 },
+      filters: {
+        minPrice: 150,
+        minTurnoverCr: 0.1,
+        minRangePct: 0.1,
+        breakoutBufferPct: 0.05,
+        minRvol: 1.0,
+        atrPctBand: [0, 100],
+        requireCloseAboveVWAP: false,
+        requireHighAbovePrevClose: false,
+        requireStrongCandle: false,
+        minBreakoutDistancePct: 0,
+        requireTimeAfter: 0,
+        requireIndexAlignment: false,
+        minConditionsPassed: 1,
+      },
       universe: { indices: ["NIFTY50", "BANKNIFTY"] },
     });
     const engine = new ScreenerEngine(config, makeUniverse(Object.keys(SESSION_1.quotes)), {
@@ -262,7 +290,21 @@ describe("operational notices", () => {
       () => 0,
     );
     const config = mergeConfig(DEFAULT_CONFIG, {
-      filters: { minPrice: 50, minTurnoverCr: 5, minRangePct: 0.35, breakoutBufferPct: 0.1, minRvol: 1 },
+      filters: {
+        minPrice: 50,
+        minTurnoverCr: 0.1,
+        minRangePct: 0.1,
+        breakoutBufferPct: 0.05,
+        minRvol: 1.0,
+        atrPctBand: [0, 100],
+        requireCloseAboveVWAP: false,
+        requireHighAbovePrevClose: false,
+        requireStrongCandle: false,
+        minBreakoutDistancePct: 0,
+        requireTimeAfter: 0,
+        requireIndexAlignment: false,
+        minConditionsPassed: 1,
+      },
       score: { profile: "balanced", maxSignalsPerSide: 10 },
       universe: { indices: ["NIFTY50", "BANKNIFTY"] },
     });
