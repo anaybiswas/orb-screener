@@ -38,6 +38,9 @@ export const DEFAULT_CONFIG: AppConfig = {
     requireTimeAfter: 930,
     requireIndexAlignment: true,
     minConditionsPassed: 4,
+    preBreakoutBufferPct: 0.3,
+    preBreakoutMinRvol: 1.2,
+    enablePreBreakoutAlerts: true,
   },
   score: { profile: "balanced", maxSignalsPerSide: 15 },
   alerts: {
@@ -137,6 +140,9 @@ export function validateConfig(input: AppConfig): AppConfig {
   f.requireTimeAfter = Math.max(0, Math.trunc(num(f.requireTimeAfter, 930)));
   f.requireIndexAlignment = Boolean(f.requireIndexAlignment);
   f.minConditionsPassed = Math.min(5, Math.max(1, Math.trunc(num(f.minConditionsPassed, 3))));
+  f.preBreakoutBufferPct = Math.max(0, num(f.preBreakoutBufferPct, 0.3));
+  f.preBreakoutMinRvol = Math.max(0, num(f.preBreakoutMinRvol, 1.2));
+  f.enablePreBreakoutAlerts = Boolean(f.enablePreBreakoutAlerts);
 
   const band = Array.isArray(f.atrPctBand) ? f.atrPctBand : [1.2, 5];
   const lo = Math.max(0, num(band[0], 1.2));

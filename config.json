@@ -34,7 +34,10 @@
     "minBreakoutDistancePct": 0.05,
     "requireTimeAfter": 930,
     "requireIndexAlignment": true,
-    "minConditionsPassed": 4
+    "minConditionsPassed": 4,
+    "preBreakoutBufferPct": 0.3,
+    "preBreakoutMinRvol": 1.2,
+    "enablePreBreakoutAlerts": true
   },
   "score": {
     "profile": "balanced",

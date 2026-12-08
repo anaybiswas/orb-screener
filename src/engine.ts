@@ -22,6 +22,7 @@ import type {
   EngineState,
   MarketPhase,
   OpeningRange,
+  PreBreakout,
   Quote,
   Side,
   Signal,
@@ -122,6 +123,12 @@ export class ScreenerEngine extends EventEmitter {
   private noticeDay: string | null = null;
   private readonly noticesSent = new Set<string>();
   private dayTally = { call: 0, put: 0 };
+
+  /** Pre-breakout watch list - stocks approaching OR edge. */
+  private preBreakouts: PreBreakout[] = [];
+
+  /** Symbols already alerted as pre-breakout (to avoid repeat alerts). */
+  private readonly preBreakoutAlerted = new Set<string>();
 
   constructor(
     private config: AppConfig,
@@ -250,6 +257,7 @@ export class ScreenerEngine extends EventEmitter {
     if (this.noticeDay !== now.date) {
       this.noticeDay = now.date;
       this.noticesSent.clear();
+      this.preBreakoutAlerted.clear();
       this.dayTally = { call: 0, put: 0 };
     }
     // Transient Telegram send errors should not persist across polls.
@@ -300,6 +308,50 @@ export class ScreenerEngine extends EventEmitter {
     }
     built.sort((a, b) => b.score - a.score || a.symbol.localeCompare(b.symbol));
     this.candidates = built;
+
+    // Build pre-breakout watch list - stocks approaching OR edge but not yet broken out
+    this.preBreakouts = built
+      .filter((c) => c.preBreakout && c.preBreakoutDistancePct !== null)
+      .map((c): PreBreakout => {
+        const range = c.openingRange!;
+        const side: "call" | "put" = c.quote.ltp < range.high ? "call" : "put";
+        return {
+          symbol: c.symbol,
+          side,
+          ltp: c.quote.ltp,
+          orEdge: side === "call" ? range.high : range.low,
+          distancePct: c.preBreakoutDistancePct!,
+          rvol: c.rvol,
+          momentumScore: c.momentumScore,
+          firstSeenAt: now.clock,
+        };
+      })
+      .sort((a, b) => b.momentumScore - a.momentumScore);
+
+    // Send pre-breakout alerts for newly approaching symbols
+    if (evaluating && this.config.filters.enablePreBreakoutAlerts && this.alerter) {
+      for (const pb of this.preBreakouts) {
+        if (this.preBreakoutAlerted.has(pb.symbol)) continue;
+        const msg =
+          `🎯 <b>PRE-BREAKOUT</b> · ${pb.symbol} · ${pb.side.toUpperCase()}\n` +
+          `LTP: ₹${pb.ltp.toFixed(2)} · OR Edge: ₹${pb.orEdge.toFixed(2)}\n` +
+          `Distance: ${pb.distancePct.toFixed(2)}% · RVOL: ${pb.rvol?.toFixed(1) ?? "–"}x\n` +
+          `Momentum Score: ${pb.momentumScore}/100\n` +
+          `Time: ${pb.firstSeenAt} IST\n` +
+          `<i>Watch for breakout confirmation — not a signal yet.</i>`;
+        void this.alerter
+          .sendNotice(msg, `prebreakout:${pb.symbol}`, 300_000)
+          .then((result) => {
+            if (result.sent) {
+              this.preBreakoutAlerted.add(pb.symbol);
+              console.log(`[orb] pre-breakout alert sent: ${pb.symbol} ${pb.side}`);
+            } else {
+              console.log(`[orb] pre-breakout alert skipped: ${pb.symbol} (${result.reason})`);
+            }
+          })
+          .catch((err: unknown) => console.error(`[orb] pre-breakout alert failed: ${(err as Error).message}`));
+      }
+    }
 
     if (evaluating && !this.staleReason) {
       this.updateSignals(built, now.clock);
@@ -446,6 +498,56 @@ export class ScreenerEngine extends EventEmitter {
     const side = sideOf(state);
     const indices = this.universe.indicesOf(quote.symbol);
 
+    // --- Pre-breakout detection ---
+    let preBreakout = false;
+    let preBreakoutDistancePct: number | null = null;
+    let preBreakoutSide: "call" | "put" | null = null;
+    let orEdge: number | null = null;
+
+    if (range && !side) {
+      // Not broken out yet, but check if approaching the edge
+      const bufferPct = this.config.filters.preBreakoutBufferPct;
+      const upperEdge = range.high * (1 + bufferPct / 100);
+      const lowerEdge = range.low * (1 - bufferPct / 100);
+
+      // Distance from OR edge as percent (negative = inside, positive = beyond)
+      const distFromHigh = ((quote.ltp - range.high) / range.high) * 100;
+      const distFromLow = ((range.low - quote.ltp) / range.low) * 100;
+
+      // Call setup: price approaching OR high from below
+      if (quote.ltp <= range.high && distFromHigh >= -bufferPct && distFromHigh < 0) {
+        preBreakout = true;
+        preBreakoutSide = "call";
+        orEdge = range.high;
+        preBreakoutDistancePct = distFromHigh;
+      }
+      // Put setup: price approaching OR low from above
+      else if (quote.ltp >= range.low && distFromLow >= -bufferPct && distFromLow < 0) {
+        preBreakout = true;
+        preBreakoutSide = "put";
+        orEdge = range.low;
+        preBreakoutDistancePct = distFromLow;
+      }
+    }
+
+    // Momentum score 0-100 based on price velocity + volume + alignment
+    let momentumScore = 0;
+    if (side && range) {
+      // Breakout momentum: higher RVOL + higher breakout distance + gap alignment
+      const rvolScore = rvol ? Math.min(rvol / 3, 1) * 40 : 0; // up to 40 points
+      const breakoutScore = Math.min(Math.abs(breakoutPct || 0) / 2, 1) * 30; // up to 30 points
+      const gapScore = Math.min(Math.abs(gapPct) / 2, 1) * 20; // up to 20 points
+      const biasScore = bias ? (bias > 0 && side === "call" || bias < 0 && side === "put") ? 10 : 0 : 0; // up to 10 points
+      momentumScore = Math.round(rvolScore + breakoutScore + gapScore + biasScore);
+    } else if (preBreakout && preBreakoutSide && range) {
+      // Pre-breakout momentum: closer to edge + higher RVOL + bias alignment
+      const bufferPct = this.config.filters.preBreakoutBufferPct;
+      const proximityScore = Math.min(Math.abs(preBreakoutDistancePct || 0) / bufferPct, 1) * 50; // up to 50 points
+      const rvolScore = rvol ? Math.min(rvol / 2, 1) * 30 : 0; // up to 30 points
+      const biasScore = bias ? (bias > 0 && preBreakoutSide === "call" || bias < 0 && preBreakoutSide === "put") ? 20 : 0 : 0; // up to 20 points
+      momentumScore = Math.round(proximityScore + rvolScore + biasScore);
+    }
+
     // --- Condition tracking for fakeout reduction ---
     let conditionsPassed = 0;
     let totalConditions = 0;
@@ -481,10 +583,7 @@ export class ScreenerEngine extends EventEmitter {
 
       // Condition 6: Breakout distance beyond edge >= minBreakoutDistancePct
       totalConditions += 1;
-      const breakoutDistancePct = side === "call"
-        ? ((quote.ltp - range.high) / range.high) * 100
-        : ((range.low - quote.ltp) / range.low) * 100;
-      if (breakoutDistancePct >= this.config.filters.minBreakoutDistancePct) conditionsPassed += 1;
+      if (breakoutPct !== null && Math.abs(breakoutPct) >= this.config.filters.minBreakoutDistancePct) conditionsPassed += 1;
     } else {
       totalConditions = 0;
     }
@@ -529,6 +628,9 @@ export class ScreenerEngine extends EventEmitter {
       lot: this.universe.lotOf(quote.symbol),
       conditionsPassed,
       totalConditions,
+      preBreakout,
+      preBreakoutDistancePct: preBreakoutDistancePct === null ? null : round2(preBreakoutDistancePct),
+      momentumScore,
     };
   }
 
@@ -782,9 +884,10 @@ export class ScreenerEngine extends EventEmitter {
         lastError: this.alerter?.status.lastError ?? null,
       },
       summary: { ...counts, failed: counts.failed + this.failedThisSession.size },
+      preBreakouts: this.preBreakouts,
     };
 
     const signals = [...this.signals.values()].sort((a, b) => b.score - a.score);
-    return { state, candidates: this.candidates, signals };
+    return { state, candidates: this.candidates, signals, preBreakouts: this.preBreakouts };
   }
 }

@@ -75,6 +75,12 @@ export interface Candidate {
   conditionsPassed: number;
   /** Total number of enabled conditions. */
   totalConditions: number;
+  /** Is this a pre-breakout setup (approaching OR edge)? */
+  preBreakout: boolean;
+  /** Distance from OR edge as percent (negative = inside range, positive = beyond edge). */
+  preBreakoutDistancePct: number | null;
+  /** Momentum score 0-100 based on price velocity + volume acceleration. */
+  momentumScore: number;
 }
 
 export interface Signal extends Candidate {
@@ -169,6 +175,12 @@ export interface AppConfig {
     requireTimeAfter: number;
     requireIndexAlignment: boolean;
     minConditionsPassed: number;
+    /** Distance from OR edge to flag as pre-breakout (percent). */
+    preBreakoutBufferPct: number;
+    /** Minimum RVOL for pre-breakout watch list. */
+    preBreakoutMinRvol: number;
+    /** Send Telegram alerts for pre-breakout setups. */
+    enablePreBreakoutAlerts: boolean;
   };
   score: { profile: "balanced" | "momentum" | "reliability"; maxSignalsPerSide: number };
   alerts: { telegram: TelegramAlertConfig; googleSheets: GoogleSheetsAlertConfig };
@@ -216,10 +228,24 @@ export interface EngineState {
   universe: { generatedAt: string; counts: UniverseFile["counts"] };
   alerts: AlertStatus;
   summary: { call: number; put: number; inside: number; failed: number };
+  /** Pre-breakout watch list - stocks approaching OR edge. */
+  preBreakouts: PreBreakout[];
+}
+
+export interface PreBreakout {
+  symbol: string;
+  side: "call" | "put";
+  ltp: number;
+  orEdge: number; // OR high for call, OR low for put
+  distancePct: number; // distance from edge as percent
+  rvol: number | null;
+  momentumScore: number;
+  firstSeenAt: string;
 }
 
 export interface EngineSnapshot {
   state: EngineState;
   candidates: Candidate[];
   signals: Signal[];
+  preBreakouts: PreBreakout[];
 }
