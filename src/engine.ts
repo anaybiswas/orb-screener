@@ -10,6 +10,7 @@ import { McpClient, type ToolCaller } from "./mcp/client.js";
 import { resolveAlerter, type SignalAlerter } from "./notify/telegram.js";
 import { CsvSignalLogger } from "./notify/csv-logger.js";
 import { GoogleSheetsLogger } from "./notify/sheets.js";
+import { SignalTracker } from "./notify/signal-tracker.js";
 import { DATA_DIR } from "./paths.js";
 import { buildTargets, captureOpeningRange, evaluateBreakout, rangePct, round2, sideOf } from "./strategy/orb.js";
 import { scoreBreakout } from "./strategy/score.js";
@@ -85,6 +86,8 @@ export interface EngineDeps {
   csvLogger?: CsvSignalLogger | null;
   /** Google Sheets signal logger; null disables sheet logging. */
   sheetsLogger?: GoogleSheetsLogger | null;
+  /** Signal tracker for performance reporting; null disables signal tracking. */
+  signalTracker?: SignalTracker | null;
 }
 
 export class ScreenerEngine extends EventEmitter {
@@ -98,6 +101,7 @@ export class ScreenerEngine extends EventEmitter {
   private readonly alertsReason: string | null;
   private readonly csvLogger: CsvSignalLogger | null;
   private readonly sheetsLogger: GoogleSheetsLogger | null;
+  private readonly signalTracker: SignalTracker;
 
   private ranges = new Map<string, OpeningRange>();
   private prevStates = new Map<string, BreakoutState>();
@@ -130,6 +134,9 @@ export class ScreenerEngine extends EventEmitter {
   /** Symbols already alerted as pre-breakout (to avoid repeat alerts). */
   private readonly preBreakoutAlerted = new Set<string>();
 
+  /** Last time a 2-hour performance report was sent (minutes since midnight). */
+  private lastPerformanceReport: number | null = null;
+
   constructor(
     private config: AppConfig,
     private readonly universe: UniverseView,
@@ -161,6 +168,7 @@ export class ScreenerEngine extends EventEmitter {
       config.alerts.googleSheets.serviceAccountPath,
       config.alerts.googleSheets.sheetId,
     );
+    this.signalTracker = deps.signalTracker ?? new SignalTracker(join(DATA_DIR, "signal-tracker.csv"));
   }
 
   get universeSize(): number {
@@ -309,6 +317,13 @@ export class ScreenerEngine extends EventEmitter {
     built.sort((a, b) => b.score - a.score || a.symbol.localeCompare(b.symbol));
     this.candidates = built;
 
+    // Track signal prices for performance reporting
+    const quoteMap = new Map<string, { ltp: number }>();
+    for (const q of quotes.values()) {
+      quoteMap.set(q.symbol, { ltp: q.ltp });
+    }
+    await this.signalTracker.updatePrices(quoteMap);
+
     // Build pre-breakout watch list - stocks approaching OR edge but not yet broken out
     this.preBreakouts = built
       .filter((c) => c.preBreakout && c.preBreakoutDistancePct !== null)
@@ -358,6 +373,19 @@ export class ScreenerEngine extends EventEmitter {
     }
 
     this.maybeSendNotices(now);
+
+    // 2-hour performance report
+    const nowMinutes = now.hour * 60 + now.minute;
+    if (this.lastPerformanceReport === null || nowMinutes - this.lastPerformanceReport >= 120) {
+      if (this.phase === "live" || this.phase === "after-cutoff" || this.phase === "capturing-range") {
+        const report = await this.signalTracker.generatePerformanceReport();
+        if (this.alerter) {
+          void this.alerter.sendNotice(report, `performance-report:${now.date}`, 0);
+        }
+        this.lastPerformanceReport = nowMinutes;
+      }
+    }
+
     this.emit("snapshot", this.getSnapshot());
   }
 
@@ -726,6 +754,12 @@ export class ScreenerEngine extends EventEmitter {
           else this.dayTally.put += 1;
           void this.logSignal(signal);
           this.fireAlert(signal, clock);
+          void this.signalTracker.trackSignal({
+            symbol: candidate.symbol,
+            side,
+            ltp: candidate.quote.ltp,
+            firstSeenAt: clock,
+          });
         }
       }
     }
