@@ -35,9 +35,9 @@
     "requireTimeAfter": 0,
     "requireIndexAlignment": false,
     "minConditionsPassed": 2,
-    "preBreakoutBufferPct": 0.3,
-    "preBreakoutMinRvol": 1.2,
-    "preBreakoutMinScore": 70,
+    "preBreakoutBufferPct": 0.2,
+    "preBreakoutMinRvol": 1.5,
+    "preBreakoutMinScore": 80,
     "enablePreBreakoutAlerts": true
   },
   "score": {
