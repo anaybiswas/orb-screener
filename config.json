@@ -67,9 +67,9 @@
       "heartbeat": true
     },
     "googleSheets": {
-      "enabled": false,
-      "serviceAccountPath": null,
-      "sheetId": null
+      "enabled": true,
+      "serviceAccountPath": "C:\\Users\\Acer\\Downloads\\optimustrading-406e283db9b2.json",
+      "sheetId": "1mtMI9wnty-0tAQ0RpokALJl2RLz19C0QeFbPP6BUNJw"
     }
   },
   "history": {
