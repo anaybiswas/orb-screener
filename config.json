@@ -37,6 +37,7 @@
     "minConditionsPassed": 4,
     "preBreakoutBufferPct": 0.3,
     "preBreakoutMinRvol": 1.2,
+    "preBreakoutMinScore": 70,
     "enablePreBreakoutAlerts": true
   },
   "score": {

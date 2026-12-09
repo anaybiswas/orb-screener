@@ -30,3 +30,11 @@ timestamp,symbol,side,state,ltp,breakoutPct,rvol,score,conditionsPassed,totalCon
 09:46:00,AAA,call,call,105,2.94,,69.0,2,3,105,CE,100,104,106,500,,
 09:46:00,BBB,put,put,189,5.50,,65.0,2,3,190,PE,206,194,188,500,,
 09:46:00,DDD,call,call,407.5,0.62,,57.1,2,3,410,CE,400,410,415,500,,
+timestamp,symbol,side,state,ltp,breakoutPct,rvol,score,conditionsPassed,totalConditions,strike,optionType,stop,t1,t2,lot,outcome,notes
+timestamp,symbol,side,state,ltp,breakoutPct,rvol,score,conditionsPassed,totalConditions,strike,optionType,stop,t1,t2,lot,outcome,notes
+timestamp,symbol,side,state,ltp,breakoutPct,rvol,score,conditionsPassed,totalConditions,strike,optionType,stop,t1,t2,lot,outcome,notes
+timestamp,symbol,side,state,ltp,breakoutPct,rvol,score,conditionsPassed,totalConditions,strike,optionType,stop,t1,t2,lot,outcome,notes
+09:46:00,AAA,call,call,105,2.94,,69.0,2,3,105,CE,100,104,106,500,,
+09:46:00,BBB,put,put,189,5.50,,65.0,2,3,190,PE,206,194,188,500,,
+09:46:00,EEE,put,put,54,1.82,,52.6,2,3,55,PE,56,54,53,500,,
+09:46:00,DDD,call,call,407.5,0.62,,57.1,2,3,410,CE,400,410,415,500,,

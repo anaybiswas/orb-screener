@@ -179,6 +179,8 @@ export interface AppConfig {
     preBreakoutBufferPct: number;
     /** Minimum RVOL for pre-breakout watch list. */
     preBreakoutMinRvol: number;
+    /** Minimum momentum score for pre-breakout alert. */
+    preBreakoutMinScore: number;
     /** Send Telegram alerts for pre-breakout setups. */
     enablePreBreakoutAlerts: boolean;
   };

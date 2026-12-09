@@ -40,6 +40,7 @@ export const DEFAULT_CONFIG: AppConfig = {
     minConditionsPassed: 4,
     preBreakoutBufferPct: 0.3,
     preBreakoutMinRvol: 1.2,
+    preBreakoutMinScore: 70,
     enablePreBreakoutAlerts: true,
   },
   score: { profile: "balanced", maxSignalsPerSide: 15 },
@@ -142,6 +143,7 @@ export function validateConfig(input: AppConfig): AppConfig {
   f.minConditionsPassed = Math.min(5, Math.max(1, Math.trunc(num(f.minConditionsPassed, 3))));
   f.preBreakoutBufferPct = Math.max(0, num(f.preBreakoutBufferPct, 0.3));
   f.preBreakoutMinRvol = Math.max(0, num(f.preBreakoutMinRvol, 1.2));
+  f.preBreakoutMinScore = Math.max(0, Math.min(100, Math.trunc(num(f.preBreakoutMinScore, 70))));
   f.enablePreBreakoutAlerts = Boolean(f.enablePreBreakoutAlerts);
 
   const band = Array.isArray(f.atrPctBand) ? f.atrPctBand : [1.2, 5];

@@ -540,12 +540,18 @@ export class ScreenerEngine extends EventEmitter {
       const biasScore = bias ? (bias > 0 && side === "call" || bias < 0 && side === "put") ? 10 : 0 : 0; // up to 10 points
       momentumScore = Math.round(rvolScore + breakoutScore + gapScore + biasScore);
     } else if (preBreakout && preBreakoutSide && range) {
-      // Pre-breakout momentum: closer to edge + higher RVOL + bias alignment
       const bufferPct = this.config.filters.preBreakoutBufferPct;
-      const proximityScore = Math.min(Math.abs(preBreakoutDistancePct || 0) / bufferPct, 1) * 50; // up to 50 points
-      const rvolScore = rvol ? Math.min(rvol / 2, 1) * 30 : 0; // up to 30 points
-      const biasScore = bias ? (bias > 0 && preBreakoutSide === "call" || bias < 0 && preBreakoutSide === "put") ? 20 : 0 : 0; // up to 20 points
-      momentumScore = Math.round(proximityScore + rvolScore + biasScore);
+      const proximityScore = Math.min(Math.abs(preBreakoutDistancePct || 0) / bufferPct, 1) * 40;
+      const rvolScore = rvol ? Math.min(rvol / 2, 1) * 30 : 0;
+      const priceScore = gapPct ? Math.min(Math.abs(gapPct) / 2, 1) * 20 : 0;
+      const biasScore = bias ? (bias > 0 && preBreakoutSide === "call" || bias < 0 && preBreakoutSide === "put") ? 10 : 0 : 0;
+      momentumScore = Math.round(proximityScore + rvolScore + priceScore + biasScore);
+      if (momentumScore < this.config.filters.preBreakoutMinScore) {
+        preBreakout = false;
+        preBreakoutSide = null;
+        preBreakoutDistancePct = null;
+        orEdge = null;
+      }
     }
 
     // --- Condition tracking for fakeout reduction ---
